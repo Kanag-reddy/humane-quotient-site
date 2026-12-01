@@ -29,7 +29,45 @@ function normalize(text) {
   return String(text).replace(/\s+/g, ' ').trim();
 }
 
-function lookupTranslation(text) {
+/* Templates such as 'Page {n}' are split once per language into their fixed text and placeholder names.
+   Matching walks the fixed pieces with indexOf, so it is linear in the text length. (A regular expression with
+   several lazy wildcards could backtrack for minutes on long, nearly matching markup and freeze the page.) */
+const templateCache = {};
+function compiledTemplates(language) {
+  if (!templateCache[language]) {
+    templateCache[language] = (EXTRA_TRANSLATION_TEMPLATES[language] || []).map(([source, target]) => {
+      const pieces = normalize(source).split(/\{([a-zA-Z0-9_]+)\}/);
+      return {
+        parts: pieces.filter((_, index) => index % 2 === 0),
+        names: pieces.filter((_, index) => index % 2 === 1),
+        target
+      };
+    });
+  }
+  return templateCache[language];
+}
+
+function matchTemplate(parts, text) {
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  if (parts.length === 1) return text === first ? [] : null;
+  if (!text.startsWith(first) || !text.endsWith(last) || text.length < first.length + last.length) return null;
+  const end = text.length - last.length;
+  const values = [];
+  let cursor = first.length;
+  for (let index = 1; index < parts.length - 1; index++) {
+    const piece = parts[index];
+    const found = piece ? text.indexOf(piece, cursor) : cursor;
+    if (found < 0 || found > end) return null;
+    values.push(text.slice(cursor, found));
+    cursor = found + piece.length;
+  }
+  if (cursor > end) return null;
+  values.push(text.slice(cursor, end));
+  return values;
+}
+
+function lookupTranslation(text, depth = 0) {
   const normalized = normalize(text);
   const translated = dictionary?.[hash(normalized)];
   if (translated !== undefined) return translated;
@@ -37,22 +75,22 @@ function lookupTranslation(text) {
   const extraTranslation = EXTRA_TRANSLATIONS[currentLanguage]?.[normalized];
   if (extraTranslation !== undefined) return extraTranslation;
 
-  const templates = EXTRA_TRANSLATION_TEMPLATES[currentLanguage] || [];
-  for (const [source, target] of templates) {
-    const placeholders = [];
-    const pattern = normalize(source).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      .replace(/\\\{([a-zA-Z0-9_]+)\\\}/g, (_, name) => {
-        placeholders.push(name);
-        return '([\\s\\S]*?)';
-      });
-    const match = normalized.match(new RegExp(`^${pattern}$`));
-    if (!match) continue;
+  const templates = compiledTemplates(currentLanguage);
+  for (const { parts, names, target } of templates) {
+    const captured = matchTemplate(parts, normalized);
+    if (!captured) continue;
 
     return target.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, name) => {
-      const value = match[placeholders.indexOf(name) + 1] || '';
+      const value = captured[names.indexOf(name)] || '';
       const valueTranslation = dictionary?.[hash(normalize(value))]
         || EXTRA_TRANSLATIONS[currentLanguage]?.[normalize(value)];
       if (valueTranslation !== undefined) return valueTranslation;
+
+      // a value can itself be a templated phrase, e.g. 'closest to “Sometimes”' inside a longer sentence
+      if (depth < 2 && value && value.length < normalized.length && /[A-Za-z]{2}/.test(value)) {
+        const nested = lookupTranslation(value, depth + 1);
+        if (nested !== undefined) return nested;
+      }
 
       const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
       const capitalizedTranslation = dictionary?.[hash(normalize(capitalized))]

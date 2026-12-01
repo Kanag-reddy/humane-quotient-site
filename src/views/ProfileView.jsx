@@ -3,7 +3,8 @@ import confetti from 'canvas-confetti';
 import { useTest } from '../context/TestContext';
 import { useAuth } from '../context/AuthContext';
 import { values, quickQuestions, levels, VALUE_MIN, VALUE_MAX, TOTAL_MIN, TOTAL_MAX, huqAssessment } from '../data/huqData';
-import { FlowerSVG } from '../components/FlowerSVG';
+import { FlowerSVG, FlowerKey } from '../components/FlowerSVG';
+import { PrintReport } from '../components/PrintReport';
 import { BudSVG } from '../components/BudSVG';
 import { PetalsBackground } from '../components/PetalsBackground';
 import { ValueIcon, DownloadIcon } from '../components/Icons';
@@ -19,6 +20,16 @@ function describeResponseAverage(total, questionCount) {
     : `between “${responseLabels[lowerMark - 1]}” and “${responseLabels[upperMark - 1]}”`;
 
   return `${average.toFixed(1)} out of 5, ${interpretation}`;
+}
+
+/* Keep each name its own text node so the page translator can translate it. */
+function joinNodes(items, separator) {
+  return items.map((item, index) => (
+    <React.Fragment key={index}>
+      {index > 0 && separator}
+      {item}
+    </React.Fragment>
+  ));
 }
 
 function describeScoreBand(score) {
@@ -195,14 +206,8 @@ export function ProfileView({ onGoPlan, onRetake }) {
               )}
 
               {revealed && (
-                <div className="legend">
-                  {levels.map((l) => (
-                    <span key={l.key}>
-                      <i style={{ background: l.color }} />
-                      {l.name}
-                    </span>
-                  ))}
-                  <span>★ strongest</span>
+                <div className="legend fl-keywrap">
+                  <FlowerKey result={result} />
                 </div>
               )}
             </div>
@@ -213,9 +218,9 @@ export function ProfileView({ onGoPlan, onRetake }) {
                   <span className="eyebrow">
                     Your strongest quotient{topValues.length > 1 ? 's' : ''}
                   </span>
-                  <h3>{topValues.map((v) => v.name).join(' & ')}</h3>
+                  <h3>{joinNodes(topValues.map((v) => v.name), ' & ')}</h3>
                   <div className="fc">
-                    {topValues.map((v) => v.facet).join(' · ')} — {(Math.round((result.max / 6) * 10) / 10).toFixed(1)}/10
+                    {joinNodes(topValues.map((v) => v.facet), ' · ')} — {(Math.round((result.max / 6) * 10) / 10).toFixed(1)}/10
                   </div>
                   <p>
                     {topValues.length > 1 ? 'You are equally strong across these values. ' : ''}
@@ -292,7 +297,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
 
                 <article className="report-card">
                   <span className="report-label">Your strongest pattern</span>
-                  <h3>{topValues.map((value) => value.name).join(' & ')}</h3>
+                  <h3>{joinNodes(topValues.map((value) => value.name), ' & ')}</h3>
                   <p>
                     {topValues.length > 1 ? 'These values are tied for your highest score. ' : ''}
                     {primaryTop.leverage} The related value reports below show the reflection areas that contributed to each score.
@@ -556,6 +561,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
         </section>
       )}
 
+      <PrintReport result={result} name={demographics.name || (user && user.name) || ''} />
     </div>
   );
 }

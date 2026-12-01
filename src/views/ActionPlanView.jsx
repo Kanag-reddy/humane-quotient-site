@@ -3,9 +3,12 @@ import { useTest } from '../context/TestContext';
 import { values, levels } from '../data/huqData';
 import { DownloadIcon } from '../components/Icons';
 import { PetalsBackground } from '../components/PetalsBackground';
+import { PrintReport } from '../components/PrintReport';
+import { useAuth } from '../context/AuthContext';
 
 export function ActionPlanView({ onBackProfile, onRetake }) {
-  const { result } = useTest();
+  const { result, demographics } = useTest();
+  const { user } = useAuth();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -197,6 +200,7 @@ export function ActionPlanView({ onBackProfile, onRetake }) {
           </div>
         </div>
       </section>
+      <PrintReport result={result} name={(demographics && demographics.name) || (user && user.name) || ''} />
     </div>
   );
 }
