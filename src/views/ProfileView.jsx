@@ -149,7 +149,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
     count: scoredValues.filter((value) => value.level === index).length
   }));
   const currentLevelCount = levelCounts[result.level]?.count || 0;
-  const formatValueNames = (items) => items.map((item) => item.definition.name).join(', ');
+  const formatValueNames = (items) => joinNodes(items.map((item) => item.definition.name), ', ');
 
   const totalPct = Math.max(0, Math.min(100, ((result.total - TOTAL_MIN) / (TOTAL_MAX - TOTAL_MIN)) * 100));
 
@@ -315,14 +315,18 @@ export function ProfileView({ onGoPlan, onRetake }) {
 
                 <article className="report-card">
                   <span className="report-label">Your eight-value spread</span>
-                  <h3>{highestScore - lowestScore} point{highestScore - lowestScore === 1 ? '' : 's'} between highest and lowest</h3>
+                  <h3>{highestScore - lowestScore === 1 ? '1 point between highest and lowest' : `${highestScore - lowestScore} points between highest and lowest`}</h3>
                   <p>
-                    Highest: {formatValueNames(scoredValues.filter((value) => value.score === highestScore))}. Lowest: {formatValueNames(growthValues)}. Compare each value’s {isQuick ? 'two' : 'four'} reflection areas below to see where those scores came from.
+                    <span>Highest:</span> {formatValueNames(scoredValues.filter((value) => value.score === highestScore))}. <span>Lowest:</span> {formatValueNames(growthValues)}.{' '}
+                    <span>{isQuick ? 'Compare each value’s two reflection areas below to see where those scores came from.' : 'Compare each value’s four reflection areas below to see where those scores came from.'}</span>
                   </p>
                 </article>
               </div>
               <p className="report-level-summary">
-                Across your eight quotients: {levelCounts.filter((level) => level.count > 0).map((level) => `${level.count} ${level.name}`).join(' · ')}.
+                <span>Across your eight quotients:</span>{' '}
+                {joinNodes(levelCounts.filter((level) => level.count > 0).map((level) => (
+                  <React.Fragment key={level.key}>{level.count} <span>{level.name}</span></React.Fragment>
+                )), ' · ')}.
               </p>
             </div>
 
@@ -426,7 +430,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
                         {describeScoreBand(v.score)} Across {isQuick ? '4' : '12'} {def.name.toLowerCase()} statements, your average response was {describeResponseAverage(isQuick ? (v.raw || 0) : v.score, isQuick ? 4 : 12)}. HuQ describes this score band as {l.name}; this is a summary of your answers, not a comparison with other people.
                       </p>
                       <p>
-                        <b>{def.name} through {def.facet.toLowerCase()}:</b> {def.facetText}
+                        <b>{`${def.name} through ${def.facet.toLowerCase()}:`}</b> {def.facetText}
                       </p>
                       <p>
                         <b>At this care level:</b> {def.assess[v.level]}
@@ -436,15 +440,15 @@ export function ProfileView({ onGoPlan, onRetake }) {
                     <div className="aspect-insight">
                       {highestAspect === lowestAspect ? (
                         <p>
-                          <b>Your reflection areas are even:</b> all {aspectScores.length} areas are rated {highestAspect}/{isQuick ? '10' : '15'} in this value.
+                          <b>Your reflection areas are even:</b> {`all ${aspectScores.length} areas are rated ${highestAspect}/${isQuick ? '10' : '15'} in this value.`}
                         </p>
                       ) : (
                         <>
                           <p>
-                            <b>Most present in your answers:</b> {leadingAspects.map((aspect) => aspect.name).join(', ')} ({highestAspect}/{isQuick ? '10' : '15'}).
+                            <b>Most present in your answers:</b> {joinNodes(leadingAspects.map((aspect) => aspect.name), ', ')} ({highestAspect}/{isQuick ? '10' : '15'}).
                           </p>
                           <p>
-                            <b>Worth exploring:</b> {exploringAspects.map((aspect) => aspect.name).join(', ')} ({lowestAspect}/{isQuick ? '10' : '15'}).
+                            <b>Worth exploring:</b> {joinNodes(exploringAspects.map((aspect) => aspect.name), ', ')} ({lowestAspect}/{isQuick ? '10' : '15'}).
                           </p>
                         </>
                       )}
@@ -464,7 +468,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
                     <ul className="aspect-explanations">
                       {aspectScores.map((aspect) => (
                         <li key={aspect.name}>
-                          <b>{aspect.name}:</b> {aspect.score}/{isQuick ? '10' : '15'} across {isQuick ? 'two' : 'three'} statements; average response {describeResponseAverage(aspect.score, isQuick ? 2 : 3)}. {describeAspectBand(aspect.score)}.
+                          <b>{aspect.name}:</b> {`${aspect.score}/${isQuick ? '10' : '15'} across ${isQuick ? 2 : 3} statements; average response ${describeResponseAverage(aspect.score, isQuick ? 2 : 3)}. ${describeAspectBand(aspect.score)}.`}
                         </li>
                       ))}
                     </ul>

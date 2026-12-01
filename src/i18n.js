@@ -64,6 +64,9 @@ function matchTemplate(parts, text) {
   }
   if (cursor > end) return null;
   values.push(text.slice(cursor, end));
+  // a placeholder stands for plain words or numbers, never for markup: otherwise a short template such as
+  // '{average} out of 5, {response}' would match the HTML of a whole section and stop it being translated
+  if (values.some((value) => value.includes('<') || value.includes('>'))) return null;
   return values;
 }
 
@@ -87,14 +90,18 @@ function lookupTranslation(text, depth = 0) {
       if (valueTranslation !== undefined) return valueTranslation;
 
       // a value can itself be a templated phrase, e.g. 'closest to “Sometimes”' inside a longer sentence
-      if (depth < 2 && value && value.length < normalized.length && /[A-Za-z]{2}/.test(value)) {
+      if (depth < 3 && value && value.length < normalized.length && /[A-Za-z]{2}/.test(value)) {
         const nested = lookupTranslation(value, depth + 1);
         if (nested !== undefined) return nested;
       }
 
+      // lower-cased names ('harmony', 'social justice') are stored as 'Harmony' / 'Social Justice'
       const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+      const titleCased = value.replace(/(^|\s)(\S)/g, (_, space, letter) => space + letter.toUpperCase());
       const capitalizedTranslation = dictionary?.[hash(normalize(capitalized))]
-        || EXTRA_TRANSLATIONS[currentLanguage]?.[normalize(capitalized)];
+        || EXTRA_TRANSLATIONS[currentLanguage]?.[normalize(capitalized)]
+        || dictionary?.[hash(normalize(titleCased))]
+        || EXTRA_TRANSLATIONS[currentLanguage]?.[normalize(titleCased)];
       return capitalizedTranslation
         ? capitalizedTranslation.charAt(0).toLowerCase() + capitalizedTranslation.slice(1)
         : value;

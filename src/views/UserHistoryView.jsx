@@ -105,8 +105,8 @@ export function UserHistoryView({ onSelectSubmission, onRetake }) {
 
             {visibleHistory.length === 0 ? (
               <div className="big-card" style={{ textAlign: 'center', padding: '36px 24px' }}>
-                <h2>No {activeTab === 'full' ? 'Full' : 'Quick'} Test submissions</h2>
-                <p style={{ margin: '8px auto 18px' }}>Your {activeTab === 'full' ? '96-question' : '32-question'} assessments will appear here.</p>
+                <h2>{activeTab === 'full' ? 'No Full Test submissions' : 'No Quick Test submissions'}</h2>
+                <p style={{ margin: '8px auto 18px' }}>{activeTab === 'full' ? 'Your 96-question assessments will appear here.' : 'Your 32-question assessments will appear here.'}</p>
               </div>
             ) : (
             <div className="history-grid">
