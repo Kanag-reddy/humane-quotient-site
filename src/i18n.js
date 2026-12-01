@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { EXTRA_TRANSLATIONS, EXTRA_TRANSLATION_TEMPLATES } from './i18n-extra';
 
 const LANGUAGES = [
   ['en', 'English'],
@@ -13,6 +14,7 @@ const LANGUAGES = [
 
 let dictionary = null;
 let currentLanguage = sessionStorage.getItem('huq_language') || 'en';
+let languageLoadId = 0;
 
 function hash(text) {
   let h = 0x811c9dc5;
@@ -27,20 +29,153 @@ function normalize(text) {
   return String(text).replace(/\s+/g, ' ').trim();
 }
 
-function translateText(text) {
-  if (!dictionary) return text;
-  const translated = dictionary[hash(normalize(text))];
-  return translated || text;
+function lookupTranslation(text) {
+  const normalized = normalize(text);
+  const translated = dictionary?.[hash(normalized)];
+  if (translated !== undefined) return translated;
+
+  const extraTranslation = EXTRA_TRANSLATIONS[currentLanguage]?.[normalized];
+  if (extraTranslation !== undefined) return extraTranslation;
+
+  const templates = EXTRA_TRANSLATION_TEMPLATES[currentLanguage] || [];
+  for (const [source, target] of templates) {
+    const placeholders = [];
+    const pattern = normalize(source).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\\\{([a-zA-Z0-9_]+)\\\}/g, (_, name) => {
+        placeholders.push(name);
+        return '([\\s\\S]*?)';
+      });
+    const match = normalized.match(new RegExp(`^${pattern}$`));
+    if (!match) continue;
+
+    return target.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, name) => {
+      const value = match[placeholders.indexOf(name) + 1] || '';
+      const valueTranslation = dictionary?.[hash(normalize(value))]
+        || EXTRA_TRANSLATIONS[currentLanguage]?.[normalize(value)];
+      if (valueTranslation !== undefined) return valueTranslation;
+
+      const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+      const capitalizedTranslation = dictionary?.[hash(normalize(capitalized))]
+        || EXTRA_TRANSLATIONS[currentLanguage]?.[normalize(capitalized)];
+      return capitalizedTranslation
+        ? capitalizedTranslation.charAt(0).toLowerCase() + capitalizedTranslation.slice(1)
+        : value;
+    });
+  }
+  return undefined;
 }
 
 export function useLanguage() {
   useEffect(() => {
     const records = new WeakMap();
-    const attrs = ['aria-label', 'title', 'placeholder'];
+    const markupRecords = new WeakMap();
+    const translatedMarkup = new WeakSet();
+    const attributeRecords = new WeakMap();
+    const attrs = ['alt', 'aria-description', 'aria-label', 'placeholder', 'title'];
+
+    const hasMatchingChildren = (target, source) => {
+      const targetChildren = Array.from(target.childNodes);
+      const sourceChildren = Array.from(source.childNodes);
+      let targetIndex = 0;
+      let sourceIndex = 0;
+      while (targetIndex < targetChildren.length || sourceIndex < sourceChildren.length) {
+        const targetRun = [];
+        const sourceRun = [];
+        while (targetChildren[targetIndex]?.nodeType === Node.TEXT_NODE) targetRun.push(targetChildren[targetIndex++]);
+        while (sourceChildren[sourceIndex]?.nodeType === Node.TEXT_NODE) sourceRun.push(sourceChildren[sourceIndex++]);
+        if (!!targetRun.length !== !!sourceRun.length) return false;
+        if (targetIndex === targetChildren.length && sourceIndex === sourceChildren.length) return true;
+        if (targetIndex >= targetChildren.length || sourceIndex >= sourceChildren.length) return false;
+        if (!hasMatchingMarkup(targetChildren[targetIndex++], sourceChildren[sourceIndex++])) return false;
+      }
+      return true;
+    };
+
+    const hasMatchingMarkup = (target, source) => {
+      if (target.nodeType !== source.nodeType) return false;
+      if (target.nodeType === Node.ELEMENT_NODE && target.tagName !== source.tagName) return false;
+      return hasMatchingChildren(target, source);
+    };
+
+    const copyMarkupText = (target, source) => {
+      const targetChildren = Array.from(target.childNodes);
+      const sourceChildren = Array.from(source.childNodes);
+      let targetIndex = 0;
+      let sourceIndex = 0;
+      while (targetIndex < targetChildren.length || sourceIndex < sourceChildren.length) {
+        const targetRun = [];
+        const sourceRun = [];
+        while (targetChildren[targetIndex]?.nodeType === Node.TEXT_NODE) targetRun.push(targetChildren[targetIndex++]);
+        while (sourceChildren[sourceIndex]?.nodeType === Node.TEXT_NODE) sourceRun.push(sourceChildren[sourceIndex++]);
+        if (targetRun.length) {
+          const record = records.get(targetRun[0]);
+          const original = record && targetRun[0].nodeValue === record.translated
+            ? record.original
+            : targetRun.map((node) => node.nodeValue).join('');
+          const translated = sourceRun.map((node) => node.nodeValue).join('');
+          records.set(targetRun[0], { original, translated });
+          targetRun.forEach((node, index) => {
+            const value = index === 0 ? translated : '';
+            if (node.nodeValue !== value) node.nodeValue = value;
+            if (index > 0) records.set(node, { original: '', translated: '' });
+          });
+        }
+        if (targetIndex < targetChildren.length && sourceIndex < sourceChildren.length) {
+          copyMarkupText(targetChildren[targetIndex++], sourceChildren[sourceIndex++]);
+        }
+      }
+    };
+
+    const copyMatchingMarkup = (element, source) => {
+      if (!hasMatchingChildren(element, source)) return false;
+      copyMarkupText(element, source);
+      return true;
+    };
+
+    const applyMarkup = (element, html) => {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      return copyMatchingMarkup(element, template.content);
+    };
+
+    const translateAttribute = (element, attr) => {
+      if (!element.hasAttribute(attr)) return;
+      let elementRecords = attributeRecords.get(element);
+      if (!elementRecords) {
+        elementRecords = new Map();
+        attributeRecords.set(element, elementRecords);
+      }
+
+      const current = element.getAttribute(attr);
+      let record = elementRecords.get(attr);
+      if (!record || current !== record.translated) {
+        record = { original: current, translated: current };
+        elementRecords.set(attr, record);
+      }
+      const translated = lookupTranslation(record.original);
+      const leading = record.original.match(/^\s*/)[0];
+      const trailing = record.original.match(/\s*$/)[0];
+      const wanted = translated === undefined
+        ? record.original
+        : leading + translated + trailing;
+      if (current !== wanted) element.setAttribute(attr, wanted);
+      record.translated = wanted;
+    };
+
+    const isInsideTranslatedMarkup = (node) => {
+      let parent = node.nodeType === Node.ELEMENT_NODE ? node.parentElement : node.parentElement;
+      while (parent) {
+        const record = markupRecords.get(parent);
+        if (record && translatedMarkup.has(parent) && parent.innerHTML === record.translated) return true;
+        parent = parent.parentElement;
+      }
+      return false;
+    };
 
     const translateNode = (node) => {
       if (node.nodeType === Node.ELEMENT_NODE && node.closest('[translate="no"]')) return;
       if (node.nodeType === Node.TEXT_NODE && node.parentElement?.closest('[translate="no"]')) return;
+      if (isInsideTranslatedMarkup(node)) return;
       if (node.nodeType === Node.TEXT_NODE) {
         const current = node.nodeValue;
         let record = records.get(node);
@@ -51,8 +186,8 @@ export function useLanguage() {
         const { original } = record;
         const leading = original.match(/^\s*/)[0];
         const trailing = original.match(/\s*$/)[0];
-        const translated = translateText(normalize(original));
-        const wanted = translated === normalize(original) ? original : leading + translated + trailing;
+        const translated = lookupTranslation(original);
+        const wanted = translated === undefined ? original : leading + translated + trailing;
         if (current !== wanted) {
           record.translated = wanted;
           node.nodeValue = wanted;
@@ -60,22 +195,58 @@ export function useLanguage() {
         return;
       }
       if (node.nodeType !== Node.ELEMENT_NODE) return;
-      attrs.forEach((attr) => {
-        if (!node.hasAttribute(attr)) return;
-        const raw = node.getAttribute(attr);
-        node.setAttribute(attr, translateText(normalize(raw)) || raw);
-      });
+      attrs.forEach((attr) => translateAttribute(node, attr));
+
+      const currentMarkup = node.innerHTML;
+      let markupRecord = markupRecords.get(node);
+      if (!markupRecord || currentMarkup !== markupRecord.translated) {
+        if (markupRecord) translatedMarkup.delete(node);
+        markupRecord = { original: currentMarkup, translated: currentMarkup };
+        markupRecords.set(node, markupRecord);
+      }
+      const translatedMarkupText = lookupTranslation(markupRecord.original);
+      if (translatedMarkupText !== undefined && translatedMarkupText !== markupRecord.original) {
+        const template = document.createElement('template');
+        template.innerHTML = translatedMarkupText;
+        if (copyMatchingMarkup(node, template.content)) {
+          markupRecord.translated = node.innerHTML;
+          translatedMarkup.add(node);
+          return;
+        }
+      }
+      if (translatedMarkup.has(node) && node.innerHTML === markupRecord.translated) {
+        applyMarkup(node, markupRecord.original);
+        markupRecord.translated = node.innerHTML;
+        translatedMarkup.delete(node);
+      }
       node.childNodes.forEach(translateNode);
     };
 
     const translateDocument = () => translateNode(document.body);
     const observer = new MutationObserver((changes) => {
       changes.forEach((change) => {
-        change.addedNodes.forEach((node) => translateNode(node));
-        if (change.type === 'characterData') translateNode(change.target);
+        if (change.type === 'attributes') {
+          if (!change.target.closest('[translate="no"]')) translateAttribute(change.target, change.attributeName);
+          return;
+        }
+
+        if (change.type === 'characterData') {
+          const translatedParent = change.target.parentElement?.closest('[translate="no"]');
+          if (!translatedParent) translateNode(change.target);
+          return;
+        }
+
+        if (change.target.nodeType === Node.ELEMENT_NODE) translateNode(change.target);
+        change.addedNodes.forEach(translateNode);
       });
     });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: attrs
+    });
     window.addEventListener('huq-language-change', translateDocument);
     return () => {
       observer.disconnect();
@@ -86,6 +257,7 @@ export function useLanguage() {
 
 export async function setLanguage(code) {
   const next = LANGUAGES.some(([value]) => value === code) ? code : 'en';
+  const loadId = ++languageLoadId;
   currentLanguage = next;
   dictionary = null;
   sessionStorage.setItem('huq_language', next);
@@ -97,12 +269,18 @@ export async function setLanguage(code) {
   if (next !== 'en') {
     try {
       const response = await fetch(`/i18n/${next}.json`);
-      if (response.ok) dictionary = await response.json();
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const nextDictionary = await response.json();
+      if (loadId === languageLoadId && next === currentLanguage) dictionary = nextDictionary;
     } catch (error) {
-      console.warn(`Could not load ${next} translations.`, error);
+      if (loadId === languageLoadId && next === currentLanguage) {
+        console.warn(`Could not load ${next} translations.`, error);
+      }
     }
   }
-  window.dispatchEvent(new CustomEvent('huq-language-change', { detail: { code: next } }));
+  if (loadId === languageLoadId && next === currentLanguage) {
+    window.dispatchEvent(new CustomEvent('huq-language-change', { detail: { code: next } }));
+  }
 }
 
 export function getLanguage() {

@@ -4,11 +4,20 @@ import { StreamSVG } from '../components/StreamSVG';
 import { PetalsBackground } from '../components/PetalsBackground';
 import { ValueIcon } from '../components/Icons';
 
-export function HomeView({ onStartTest, onOpenAbout }) {
+export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [testMode, setTestMode] = useState(() => sessionStorage.getItem('huq_testMode') || 'full');
+  const canStartTest = !!siteSettings?.testOpen &&
+    siteSettings.enabledLanguages.includes(sessionStorage.getItem('huq_language') || 'en');
 
   const selectedValue = values[selectedIdx];
+
+  useEffect(() => {
+    if (siteSettings && !siteSettings.quickPreviewEnabled && testMode === 'quick') {
+      setTestMode('full');
+      sessionStorage.setItem('huq_testMode', 'full');
+    }
+  }, [siteSettings, testMode]);
 
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -119,7 +128,7 @@ export function HomeView({ onStartTest, onOpenAbout }) {
                   <b>Full Test</b>
                   <span>96 questions · about 12 minutes</span>
                 </button>
-                <button
+                {siteSettings?.quickPreviewEnabled && <button
                   type="button"
                   role="radio"
                   aria-checked={testMode === 'quick'}
@@ -128,11 +137,16 @@ export function HomeView({ onStartTest, onOpenAbout }) {
                 >
                   <b>Beta Test</b>
                   <span>32 questions · about 4 minutes</span>
-                </button>
+                </button>}
               </div>
             </div>
+            {settingsError ? (
+              <p className="note" role="alert">Test availability could not be checked. Please try again later.</p>
+            ) : siteSettings && !siteSettings.testOpen ? (
+              <p className="note" role="status">The test is temporarily closed. Please check back later.</p>
+            ) : null}
             <div className="actions">
-              <button className="btn gold" onClick={() => onStartTest(testMode)}>
+              <button className="btn gold" disabled={!canStartTest} onClick={() => onStartTest(testMode)}>
                 Begin the test →
               </button>
               <button

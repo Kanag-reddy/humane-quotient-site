@@ -38,7 +38,7 @@ const QuestionCard = memo(function QuestionCard({ question, valueKey, answer, in
   );
 });
 
-export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
+export function TestView({ onFinishTest, onGoProfile, onStepChange, siteSettings, settingsError }) {
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const {
     testMode,
@@ -54,14 +54,17 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
     setPhase,
     setTestMode,
     submitTest,
-    resetTest
+    resetTest,
+    privacyConsent,
+    acceptPrivacyConsent
   } = useTest();
 
   const [formErr, setFormErr] = useState('');
   const [savingErr, setSavingErr] = useState('');
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const scrollTimeoutRef = useRef(null);
   const sectionAdvanceTimeoutRef = useRef(null);
-  const finishTimeoutRef = useRef(null);
+  const submissionStartedRef = useRef(false);
   const latestAnswersRef = useRef(answers);
   const latestStepRef = useRef(step);
   latestAnswersRef.current = answers;
@@ -73,7 +76,6 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
   useEffect(() => () => {
     clearTimeout(scrollTimeoutRef.current);
     clearTimeout(sectionAdvanceTimeoutRef.current);
-    clearTimeout(finishTimeoutRef.current);
   }, []);
 
   useEffect(() => {
@@ -84,15 +86,46 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
     return () => cancelAnimationFrame(frame);
   }, [phase, step]);
 
-  // Sync user info into demographics if logged in
+  // Sync the logged-in user's name into demographics
   useEffect(() => {
     if (isAuthenticated && user) {
       updateDemographics({
-        name: demographics.name || user.name || '',
-        email: demographics.email || user.email || ''
+        name: demographics.name || user.name || ''
       });
     }
   }, [isAuthenticated, user]);
+
+  useEffect(() => {
+    setPrivacyAccepted(!!siteSettings && privacyConsent?.version === siteSettings.privacyNoticeVersion);
+  }, [siteSettings, privacyConsent]);
+
+  useEffect(() => {
+    if (siteSettings && phase === 'step' && privacyConsent?.version !== siteSettings.privacyNoticeVersion) {
+      setPhase('intro');
+    }
+  }, [siteSettings, phase, privacyConsent, setPhase]);
+
+  useEffect(() => {
+    if (siteSettings?.testOpen === false && phase === 'step') setPhase('intro');
+    if (siteSettings && !siteSettings.quickPreviewEnabled && testMode === 'quick') {
+      setTestMode('full');
+      setPhase('intro');
+    }
+  }, [siteSettings, phase, setPhase, setTestMode, testMode]);
+
+  const submitAndOpenProfile = useCallback(async (answerOverride = null) => {
+    if (submissionStartedRef.current) return;
+    submissionStartedRef.current = true;
+    setPhase('saving');
+    setSavingErr('');
+    try {
+      await submitTest(answerOverride);
+      onFinishTest();
+    } catch (error) {
+      submissionStartedRef.current = false;
+      setSavingErr(error.message || 'We could not reach the server.');
+    }
+  }, [onFinishTest, setPhase, submitTest]);
 
   const handleDemographicsChange = (field, val) => {
     updateDemographics({ [field]: val });
@@ -101,6 +134,26 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
 
   const handleStartQuestions = (e) => {
     e.preventDefault();
+    if (settingsError || !siteSettings) {
+      setFormErr('Test settings could not be verified. Please try again later.');
+      return;
+    }
+    if (!siteSettings.testOpen) {
+      setFormErr('The test is temporarily closed. Please check back later.');
+      return;
+    }
+    if (testMode === 'quick' && !siteSettings.quickPreviewEnabled) {
+      setFormErr('The quick preview is currently unavailable. Please choose the full test.');
+      return;
+    }
+    if (!siteSettings.enabledLanguages.includes(sessionStorage.getItem('huq_language') || 'en')) {
+      setFormErr('This language is currently unavailable. Please choose an enabled language.');
+      return;
+    }
+    if (!privacyAccepted) {
+      setFormErr('Please accept the current privacy notice to continue.');
+      return;
+    }
     const d = demographics;
     const isOtherRole = d.role === profileOptions.other;
     const isOtherQual = d.qualification === profileOptions.other;
@@ -108,10 +161,6 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
 
     if (!d.name?.trim()) {
       setFormErr('Full name is required.');
-      return;
-    }
-    if (!d.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) {
-      setFormErr('A valid email address is required.');
       return;
     }
     if (!d.age) {
@@ -147,6 +196,7 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
       return;
     }
 
+    acceptPrivacyConsent(siteSettings.privacyNoticeVersion);
     // Start at first incomplete step
     let startStep = 0;
     for (let s = 0; s < 8; s++) {
@@ -194,16 +244,12 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
             else setStep(currentStep + 1);
             window.scrollTo({ top: 0, behavior: 'instant' });
           } else {
-            setPhase('saving');
-            setSavingErr('');
-            submitTest(true, updatedAnswers).then(() => {
-              finishTimeoutRef.current = setTimeout(() => onFinishTest(), 1100);
-            }).catch((err) => setSavingErr(err.message || 'We could not reach the server.'));
+            submitAndOpenProfile(updatedAnswers);
           }
         }, 650);
       }
     }, 400);
-  }, [setAnswer, questionsPerStep, onStepChange, setStep, setPhase, submitTest, onFinishTest]);
+  }, [setAnswer, questionsPerStep, onStepChange, setStep, submitAndOpenProfile]);
 
   const handleNextStep = async () => {
     if (step < 7) {
@@ -212,16 +258,7 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     } else {
       // Completed all 8 steps! Submit test
-      setPhase('saving');
-      setSavingErr('');
-      try {
-        await submitTest(true);
-        finishTimeoutRef.current = setTimeout(() => {
-          onFinishTest();
-        }, 1100);
-      } catch (err) {
-        setSavingErr(err.message || 'We could not reach the server.');
-      }
+      await submitAndOpenProfile();
     }
   };
 
@@ -246,19 +283,11 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
               <img className="state-mark" src="/img/huq-mark.webp" width="100" height="100" alt="" />
             </div>
             <h2>We couldn't save your response</h2>
-            <p role="alert">{savingErr} Your answers are safe on this device.</p>
+            <p role="alert">{savingErr} Your answers are still available in this browser session.</p>
             <div className="cta-row" style={{ justifyContent: 'center', marginTop: '24px' }}>
               <button
                 className="btn primary"
-                onClick={async () => {
-                  setSavingErr('');
-                  try {
-                    await submitTest(true);
-                    onFinishTest();
-                  } catch (e) {
-                    setSavingErr(e.message);
-                  }
-                }}
+                onClick={() => submitAndOpenProfile()}
               >
                 Try again
               </button>
@@ -344,6 +373,7 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
                   <small>The complete questionnaire: 12 statements for each of the 8 values.</small>
                 </span>
               </button>
+              {siteSettings?.quickPreviewEnabled && (
               <button
                 type="button"
                 role="radio"
@@ -360,7 +390,13 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
                   <small>Version 1: 2 aspects × 2 statements for each value. Scores are scaled to the 12–60 scale.</small>
                 </span>
               </button>
+              )}
             </div>
+            {settingsError ? (
+              <p className="note" role="alert">Test availability could not be checked. Please try again later.</p>
+            ) : siteSettings && !siteSettings.testOpen ? (
+              <p className="note" role="status">The test is temporarily closed. Please check back later.</p>
+            ) : null}
             <p className="lead" style={{ fontSize: '1.1rem' }}>
               {testMode === 'quick'
                 ? 'Eight steps, four statements each. Think of a typical week in your life and answer as you truly are — not as you wish to be. There are no right or wrong answers.'
@@ -422,10 +458,15 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
                 <b>Confidentiality & Privacy.</b> Your responses are stored confidentially for self-evaluation and academic research on the Humane Quotient.
               </div>
             </div>
+            <div className="note" style={{ marginBottom: '18px' }}>
+              <p style={{ marginTop: 0 }}>{siteSettings?.privacyNoticeText || 'The current privacy notice is loading.'}</p>
+              <small>Notice version: {siteSettings?.privacyNoticeVersion || '—'} (provisional; university legal and IT review is still required)</small>
+              <small> This notice is currently in English. Please ask the study team for an approved translation if needed.</small>
+            </div>
 
             <form onSubmit={handleStartQuestions}>
               <div className="fields f2">
-                <div className="field">
+                <div className="field" style={{ gridColumn: '1 / -1' }}>
                   <label htmlFor="f-name">
                     Full Name <span className="req">*</span>
                   </label>
@@ -437,21 +478,6 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
                     value={demographics.name || ''}
                     onChange={(e) => handleDemographicsChange('name', e.target.value)}
                     placeholder="e.g. Priyanshu Sharma"
-                  />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="f-email">
-                    Email Address <span className="req">*</span>
-                  </label>
-                  <input
-                    id="f-email"
-                    type="email"
-                    required
-                    maxLength="254"
-                    value={demographics.email || ''}
-                    onChange={(e) => handleDemographicsChange('email', e.target.value)}
-                    placeholder="you@example.com"
                   />
                 </div>
               </div>
@@ -621,15 +647,25 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange }) {
                 </p>
               )}
 
-              <p className="fine" style={{ marginTop: '14px' }}>
-                Your email is used to send your personal report. Responses are evaluated confidentially.
-              </p>
-
               <div className="note" style={{ marginBottom: '26px' }}>
                 HuQ is designed for honest <b>self-evaluation and personal growth</b>. HuQ is not for judging, comparing or labelling individuals.
               </div>
 
-              <button className="btn primary" type="submit">
+              <label className="privacy-consent">
+                <input
+                  type="checkbox"
+                  required
+                  checked={privacyAccepted}
+                  onChange={(event) => {
+                    setPrivacyAccepted(event.target.checked);
+                    setFormErr('');
+                  }}
+                  aria-describedby="privacy-consent-copy"
+                />
+                <span id="privacy-consent-copy">I have read and agree to the privacy notice above.</span>
+              </label>
+
+              <button className="btn primary" type="submit" disabled={!siteSettings?.testOpen}>
                 I understand — begin the test →
               </button>
             </form>

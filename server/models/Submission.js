@@ -6,6 +6,14 @@ const SubmissionSchema = new mongoose.Schema({
     enum: ['full', 'quick'],
     default: 'full'
   },
+  testVersion: {
+    type: String,
+    default: function () { return this.version === 'quick' ? 'HuQ-32-preview-v1' : 'HuQ-96-v1'; }
+  },
+  official: {
+    type: Boolean,
+    default: function () { return this.version !== 'quick'; }
+  },
   submissionId: {
     type: String,
     required: true,
@@ -18,14 +26,35 @@ const SubmissionSchema = new mongoose.Schema({
   },
   name: {
     type: String,
-    required: true,
     trim: true
   },
   email: {
     type: String,
-    required: true,
     trim: true,
     lowercase: true
+  },
+  researchParticipantId: {
+    type: String,
+    required: true,
+    index: true
+  },
+  isAnonymized: {
+    type: Boolean,
+    default: false
+  },
+  language: {
+    type: String
+  },
+  bookVersion: {
+    type: String
+  },
+  scoringVersion: {
+    type: String
+  },
+  privacyConsent: {
+    version: { type: String, default: '' },
+    acceptedAt: { type: Date, default: null },
+    recordedAt: { type: Date, default: null }
   },
   isGuest: {
     type: Boolean,
@@ -61,14 +90,13 @@ const SubmissionSchema = new mongoose.Schema({
     strongest: [String],
     max: Number
   },
-  emailed: {
-    type: Boolean,
-    default: false
-  },
   createdAt: {
     type: Date,
     default: Date.now
   }
 });
+
+SubmissionSchema.index({ official: 1, createdAt: -1 });
+SubmissionSchema.index({ language: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Submission', SubmissionSchema);

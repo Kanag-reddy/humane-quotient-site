@@ -6,8 +6,7 @@ import { values, quickQuestions, levels, VALUE_MIN, VALUE_MAX, TOTAL_MIN, TOTAL_
 import { FlowerSVG } from '../components/FlowerSVG';
 import { BudSVG } from '../components/BudSVG';
 import { PetalsBackground } from '../components/PetalsBackground';
-import { ShareModal } from '../components/ShareModal';
-import { ValueIcon, DownloadIcon, MailIcon } from '../components/Icons';
+import { ValueIcon, DownloadIcon } from '../components/Icons';
 
 const responseLabels = ['Almost Never', 'Rarely', 'Sometimes', 'Often', 'Almost Always'];
 
@@ -45,7 +44,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
   const [revealed, setRevealed] = useState(false);
   const [budOpen, setBudOpen] = useState(false);
   const [bloomActive, setBloomActive] = useState(false);
-  const [showShareModal, setShowShareModal] = useState(false);
   const animationTimersRef = useRef([]);
 
   useEffect(() => {
@@ -547,10 +545,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
                 <DownloadIcon size={16} /> Print / Save as PDF
               </button>
 
-              <button className="btn ghost" onClick={() => setShowShareModal(true)}>
-                <MailIcon size={16} /> Share via Email
-              </button>
-
               <button className="btn ghost" onClick={onRetake}>
                 Retake the test
               </button>
@@ -562,13 +556,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
         </section>
       )}
 
-      {/* Share Modal */}
-      <ShareModal
-        isOpen={showShareModal}
-        onClose={() => setShowShareModal(false)}
-        result={result}
-        userName={displayName}
-      />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 {
   "name": "humane-quotient-site",
   "version": "2.0.0",
-  "description": "Humane Quotient (HuQ) React web application with MongoDB, User & Admin Auth, and Email sharing",
+  "description": "Humane Quotient (HuQ) React web application with MongoDB, User & Admin Auth",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
@@ -23,7 +23,6 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
-    "nodemailer": "^10.0.14",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

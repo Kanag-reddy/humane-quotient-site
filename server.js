@@ -6,7 +6,6 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const ExcelJS = require('exceljs');
-const nodemailer = require('nodemailer');
 // optional speed-ups: used when installed, silently skipped otherwise
 let compression = null, esbuild = null;
 try { compression = require('compression'); } catch (e) { /* optional */ }
@@ -161,46 +160,6 @@ function limited(ip) {
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some((t) => now - t < 3600 * 1000)) hits.delete(k); }, 600000).unref();
 
 
-/* ---------- email the report (name/email are used only for this; never written to Excel or JSONL) ---------- */
-const SMTP = { host: process.env.SMTP_HOST, port: +(process.env.SMTP_PORT || 587), user: process.env.SMTP_USER, pass: process.env.SMTP_PASS, from: process.env.MAIL_FROM || process.env.SMTP_USER };
-const mailer = SMTP.host && SMTP.user && SMTP.pass
-  ? nodemailer.createTransport({ host: SMTP.host, port: SMTP.port, secure: SMTP.port === 465, auth: { user: SMTP.user, pass: SMTP.pass }, connectionTimeout: 8000, socketTimeout: 12000 })
-  : null;
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function reportHtml(name, r) {
-  const C = { Self: '#E0AC27', Socio: '#A8450F', Universal: '#850500' };
-  const col = (i) => HUQ.levels[i].color, ink = (i) => HUQ.levels[i].ink;
-  const rows = r.values.map((v, i) => {
-    const def = HUQ.values[i];
-    return `<tr><td style="padding:12px 10px;border-bottom:1px solid #E4D5CB"><b>${esc(v.name)}</b><br><span style="color:#A27C3F;font-size:12px">${esc(def.facet)}</span></td>
-      <td style="padding:12px 10px;border-bottom:1px solid #E4D5CB;text-align:center;font-family:Georgia,serif;font-size:20px;color:#850500">${(Math.round(v.quotient * 10) / 10).toFixed(1)}<span style="font-size:11px;color:#A27C3F"> /10</span></td>
-      <td style="padding:12px 10px;border-bottom:1px solid #E4D5CB"><span style="display:inline-block;background:${col(v.level)};color:${ink(v.level)};border-radius:100px;padding:3px 12px;font-size:12px;font-weight:bold">${esc(LEVEL_NAMES[v.level])}</span></td></tr>`;
-  }).join('');
-  const top = HUQ.values.find((v) => v.key === r.strongest[0]);
-  return `<div style="background:#FFFDE9;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#470500">
-  <div style="max-width:620px;margin:0 auto">
-    <div style="background:#850500;color:#FFFDE9;border-radius:18px;padding:30px;text-align:center">
-      <div style="letter-spacing:2px;font-size:12px;color:#E0AC27;text-transform:uppercase">Your Humane Quotient Report</div>
-      <h1 style="font-family:Georgia,serif;font-weight:normal;margin:10px 0 0;font-size:26px">${esc(name)}</h1>
-      <div style="font-family:Georgia,serif;font-style:italic;font-size:64px;line-height:1.1;color:#E0AC27">${(Math.round(r.huq * 10) / 10).toFixed(1)}<span style="font-size:20px;color:#E4D5CB"> / 10</span></div>
-      <div style="display:inline-block;background:${col(r.level)};color:${ink(r.level)};border:1px solid #FFFDE9;border-radius:100px;padding:6px 20px;font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:1px">${esc(LEVEL_NAMES[r.level])}</div>
-    </div>
-    <p style="margin:22px 0 6px"><b>Your strongest quotient:</b> ${esc(top.name)} &middot; ${esc(top.facet)}</p>
-    <p style="margin:0 0 18px;color:#6B3A33">${esc(top.leverage)}</p>
-    <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px"><tr><th align="left" style="padding:10px;font-size:11px;letter-spacing:1px;color:#A27C3F;text-transform:uppercase">Quotient</th><th style="padding:10px;font-size:11px;letter-spacing:1px;color:#A27C3F;text-transform:uppercase">Score</th><th align="left" style="padding:10px;font-size:11px;letter-spacing:1px;color:#A27C3F;text-transform:uppercase">Care level</th></tr>${rows}</table>
-    <p style="margin:22px 0 6px;font-size:13px;color:#6B3A33">Open the website and visit <b>My Profile</b> and <b>Action Plan</b> for the full picture and practical steps to grow your Humane Quotient.</p>
-    <p style="font-size:12px;color:#A27C3F">HuQ is designed for honest self-evaluation and personal growth. HuQ is not for judging, comparing or labelling individuals.<br>Sri Sathya Sai University for Human Excellence</p>
-  </div></div>`;
-}
-async function sendReport(name, email, r) {
-  if (!mailer) return false;
-  try {
-    await mailer.sendMail({ from: SMTP.from, to: email, subject: 'Your Humane Quotient (HuQ) report', html: reportHtml(name, r) });
-    return true;
-  } catch (e) { console.error('mail failed:', e.message); return false; }
-}
-
 // a retried submission (same submissionId) never creates a second row
 const recent = new Map();
 function remember(id, body) { if (!id) return; recent.set(id, { body, t: Date.now() }); if (recent.size > 500) recent.delete(recent.keys().next().value); }
@@ -219,8 +178,7 @@ app.post('/api/submit', async (req, res) => {
     }
     const d = demographics || {};
     const name = String((req.body && req.body.name) || '').trim().slice(0, 80);
-    const email = String((req.body && req.body.email) || '').trim();
-    if (!name || email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ ok: false, error: 'Name and a valid email id are required.' });
+    if (!name) return res.status(400).json({ ok: false, error: 'Name is required.' });
     const P = HUQ.profile;
     const roleSel = pick(P.roles, d.role);
     const roleOther = clean(d.roleOther);
@@ -245,8 +203,7 @@ app.post('/api/submit', async (req, res) => {
       .concat(answers);
     await appendRow(row);                                   // Excel first: if it fails the client is told and can retry
     try { fs.appendFileSync(JSONL_PATH, JSON.stringify({ id, ts, demo, answers }) + '\n'); } catch (e) { console.error('backup write failed:', e.message); }
-    const emailed = await sendReport(name, email, r);
-    const out = { ok: true, id, emailed };
+    const out = { ok: true, id };
     remember(subId, out);
     res.json(out);
   } catch (e) {

@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { values, levels } from '../data/huqData';
+import { values, levels, questions, quickQuestions, huqAssessment, options } from '../data/huqData';
 import { ShieldIcon, SearchIcon, DownloadIcon, ValueIcon, UserIcon } from '../components/Icons';
+import { AdminResearchTools } from './AdminResearchTools';
 
 const ALL_SUBMISSION_COLUMNS = [
   { key: 'name', label: 'Respondent' },
   { key: 'email', label: 'Email' },
   { key: 'organization', label: 'Organization' },
+  { key: 'role', label: 'Role' },
   { key: 'huq', label: 'HuQ Score' },
   { key: 'careLevel', label: 'Care Level' },
   { key: 'version', label: 'Test Type' },
+  { key: 'language', label: 'Language' },
   { key: 'createdAt', label: 'Submitted' }
 ];
 
@@ -31,6 +34,9 @@ export function AdminView() {
     course: '',
     submissionId: '',
     version: '',
+    language: '',
+    fromDate: '',
+    toDate: '',
     careLevel: '',
     minHuq: '',
     maxHuq: ''
@@ -40,6 +46,7 @@ export function AdminView() {
   const [searchError, setSearchError] = useState('');
   const [expandedSubId, setExpandedSubId] = useState(null);
   const [activeSubmissionTab, setActiveSubmissionTab] = useState('full');
+  const [includePreviewSearch, setIncludePreviewSearch] = useState(false);
   const [submissionListTab, setSubmissionListTab] = useState('recent');
   const [allSubmissions, setAllSubmissions] = useState([]);
   const [allSubmissionsPage, setAllSubmissionsPage] = useState(1);
@@ -47,6 +54,19 @@ export function AdminView() {
   const [allSubmissionsLoading, setAllSubmissionsLoading] = useState(false);
   const [allSubmissionsError, setAllSubmissionsError] = useState('');
   const [allSubmissionsSort, setAllSubmissionsSort] = useState({ key: 'createdAt', direction: 'desc' });
+  const [allSubmissionsFilters, setAllSubmissionsFilters] = useState({
+    testType: 'official',
+    fromDate: '',
+    toDate: '',
+    language: '',
+    role: '',
+    level: ''
+  });
+  const [selectedSubmission, setSelectedSubmission] = useState(null);
+  const [selectedSubmissionLoading, setSelectedSubmissionLoading] = useState(false);
+  const [selectedSubmissionError, setSelectedSubmissionError] = useState('');
+  const [ownerAccess, setOwnerAccess] = useState(false);
+  const [privacyActionNotice, setPrivacyActionNotice] = useState('');
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -88,6 +108,9 @@ export function AdminView() {
         sortBy: allSubmissionsSort.key,
         sortOrder: allSubmissionsSort.direction
       });
+      Object.entries(allSubmissionsFilters).forEach(([key, value]) => {
+        if (value) params.set(key, value);
+      });
 
       try {
         const res = await fetch(`/api/admin/submissions?${params.toString()}`, {
@@ -110,7 +133,7 @@ export function AdminView() {
 
     fetchAllSubmissions();
     return () => controller.abort();
-  }, [allSubmissionsPage, allSubmissionsSort, isAdmin, submissionListTab, token]);
+  }, [allSubmissionsFilters, allSubmissionsPage, allSubmissionsSort, isAdmin, submissionListTab, token]);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -118,6 +141,7 @@ export function AdminView() {
     Object.entries(searchFilters).forEach(([key, value]) => {
       if (value.trim()) params.set(key, value.trim());
     });
+    if (includePreviewSearch || searchFilters.version === 'quick') params.set('includePreview', 'true');
     if (Object.values(searchFilters).every((value) => !value.trim())) {
       setSearchError('Enter at least one search filter.');
       setSearchResult(null);
@@ -156,6 +180,7 @@ export function AdminView() {
     setSearchFilters((current) => Object.fromEntries(
       Object.keys(current).map((key) => [key, ''])
     ));
+    setIncludePreviewSearch(false);
     setSearchResult(null);
     setSearchError('');
   };
@@ -166,6 +191,51 @@ export function AdminView() {
       direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc'
     }));
     setAllSubmissionsPage(1);
+  };
+
+  const loadSubmissionDetail = async (id) => {
+    setSelectedSubmissionLoading(true);
+    setSelectedSubmissionError('');
+    setSelectedSubmission(null);
+    setPrivacyActionNotice('');
+    try {
+      const response = await fetch(`/api/admin/submissions/${encodeURIComponent(id)}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not load this submission.');
+      setSelectedSubmission(data.submission);
+    } catch (detailError) {
+      setSelectedSubmissionError(detailError.message || 'Could not load this submission.');
+    } finally {
+      setSelectedSubmissionLoading(false);
+    }
+  };
+
+  const runPrivacyAction = async (action) => {
+    if (!selectedSubmission || !ownerAccess) return;
+    const text = action === 'anonymize'
+      ? 'Anonymize all submissions for this participant? Their identity and raw answers will be removed; scores will remain.'
+      : 'Permanently delete all submissions for this participant? This cannot be undone.';
+    if (!window.confirm(text)) return;
+    setPrivacyActionNotice('');
+    setSelectedSubmissionError('');
+    try {
+      const response = await fetch(`/api/admin/submissions/${encodeURIComponent(selectedSubmission.id)}${action === 'anonymize' ? '/anonymize' : ''}`, {
+        method: action === 'delete' ? 'DELETE' : 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Privacy request failed.');
+      setPrivacyActionNotice(action === 'anonymize'
+        ? `Anonymized ${data.anonymizedSubmissions} submission(s); scores remain for research.`
+        : `Deleted ${data.deletedSubmissions} submission(s).`);
+      setSelectedSubmission(null);
+      setAllSubmissionsPage(1);
+      setSearchResult(null);
+    } catch (actionError) {
+      setSelectedSubmissionError(actionError.message || 'Privacy request failed.');
+    }
   };
 
   const handleDownloadExcel = async () => {
@@ -226,7 +296,7 @@ export function AdminView() {
           </div>
 
           <button className="btn primary" onClick={handleDownloadExcel}>
-            <DownloadIcon size={16} /> Export All Data (.xlsx)
+            <DownloadIcon size={16} /> Export Official Data (.xlsx)
           </button>
         </div>
 
@@ -241,11 +311,12 @@ export function AdminView() {
             {/* KPI Cards */}
             <div className="admin-stats-grid">
               <div className="admin-card">
-                <span className="admin-stat-label">Total Submissions</span>
+                <span className="admin-stat-label">Official Submissions</span>
                 <span className="admin-stat-value">{stats.totalSubmissions}</span>
                 <span className="admin-stat-sub">
                   {stats.registeredSubmissions} by users · {stats.guestSubmissions} guests
                 </span>
+                <span className="admin-stat-sub">{stats.previewSubmissions} unofficial previews excluded</span>
               </div>
 
               <div className="admin-card">
@@ -347,10 +418,32 @@ export function AdminView() {
                   <label>
                     <span>Test type</span>
                     <select name="version" value={searchFilters.version} onChange={handleSearchFilterChange}>
-                      <option value="">All test types</option>
+                      <option value="">Official submissions (default)</option>
                       <option value="full">Full test</option>
                       <option value="quick">Quick test</option>
                     </select>
+                  </label>
+                  <label>
+                    <span>Language</span>
+                    <select name="language" value={searchFilters.language} onChange={handleSearchFilterChange}>
+                      <option value="">All languages</option>
+                      <option value="en">English</option>
+                      <option value="hi">Hindi</option>
+                      <option value="te">Telugu</option>
+                      <option value="ta">Tamil</option>
+                      <option value="kn">Kannada</option>
+                      <option value="ml">Malayalam</option>
+                      <option value="bn">Bengali</option>
+                      <option value="es">Spanish</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>From date</span>
+                    <input type="date" name="fromDate" value={searchFilters.fromDate} onChange={handleSearchFilterChange} />
+                  </label>
+                  <label>
+                    <span>To date</span>
+                    <input type="date" name="toDate" value={searchFilters.toDate} onChange={handleSearchFilterChange} />
                   </label>
                   <label>
                     <span>Care level</span>
@@ -370,6 +463,14 @@ export function AdminView() {
                     <input type="number" name="maxHuq" min="0" max="10" step="0.1" value={searchFilters.maxHuq} onChange={handleSearchFilterChange} placeholder="10" />
                   </label>
                 </div>
+                <label className="admin-include-preview">
+                  <input
+                    type="checkbox"
+                    checked={includePreviewSearch}
+                    onChange={(event) => setIncludePreviewSearch(event.target.checked)}
+                  />
+                  Include unofficial 32-question preview submissions in this search
+                </label>
                 <div className="admin-search-actions">
                   <button className="btn primary" type="submit" disabled={searchLoading}>
                     {searchLoading ? 'Searching…' : 'Find Submissions'}
@@ -450,7 +551,7 @@ export function AdminView() {
                               <div>
                                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                                   <b>{sub.name}</b>
-                                  <span className="history-version-chip">{(sub.version || 'full') === 'quick' ? 'Quick / Beta' : 'Full'}</span>
+                                  <span className="history-version-chip">{(sub.version || 'full') === 'quick' ? 'Unofficial preview' : 'Official full test'}</span>
                                   <span style={{ color: 'var(--bronze)', fontSize: '0.85rem' }}>({dateStr})</span>
                                 </div>
                                 <div style={{ color: 'var(--bronze)', fontSize: '0.85rem', marginTop: '2px' }}>
@@ -467,6 +568,14 @@ export function AdminView() {
                                 onClick={() => setExpandedSubId(isExpanded ? null : sub.submissionId)}
                               >
                                 {isExpanded ? 'Hide Details' : 'View Full Breakdown'}
+                              </button>
+                              <button
+                                className="btn primary"
+                                type="button"
+                                style={{ padding: '6px 14px', fontSize: '0.85rem' }}
+                                onClick={() => loadSubmissionDetail(sub.submissionId)}
+                              >
+                                Open Record
                               </button>
                             </div>
 
@@ -540,8 +649,9 @@ export function AdminView() {
                         <th>Email</th>
                         <th>HuQ Score</th>
                         <th>Care Level</th>
-                        <th>Type</th>
+                        <th>Account</th>
                         <th>Submitted</th>
+                        <th>Record</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -557,6 +667,9 @@ export function AdminView() {
                             </span>
                           </td>
                           <td data-label="Submitted">{new Date(s.createdAt).toLocaleDateString()}</td>
+                          <td data-label="Record">
+                            <button className="btn ghost" type="button" onClick={() => loadSubmissionDetail(s.id)}>Open</button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -564,6 +677,82 @@ export function AdminView() {
                 </div>
               ) : (
                 <>
+                  <form
+                    className="admin-record-filters"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      setAllSubmissionsPage(1);
+                    }}
+                  >
+                    <label>
+                      Test type
+                      <select
+                        value={allSubmissionsFilters.testType}
+                        onChange={(event) => {
+                          setAllSubmissionsFilters((filters) => ({ ...filters, testType: event.target.value }));
+                          setAllSubmissionsPage(1);
+                        }}
+                      >
+                        <option value="official">Official only (default)</option>
+                        <option value="preview">Unofficial preview</option>
+                        <option value="all">Official and preview</option>
+                      </select>
+                    </label>
+                    <label>
+                      From date
+                      <input type="date" value={allSubmissionsFilters.fromDate} onChange={(event) => {
+                        setAllSubmissionsFilters((filters) => ({ ...filters, fromDate: event.target.value }));
+                        setAllSubmissionsPage(1);
+                      }} />
+                    </label>
+                    <label>
+                      To date
+                      <input type="date" value={allSubmissionsFilters.toDate} onChange={(event) => {
+                        setAllSubmissionsFilters((filters) => ({ ...filters, toDate: event.target.value }));
+                        setAllSubmissionsPage(1);
+                      }} />
+                    </label>
+                    <label>
+                      Language
+                      <select value={allSubmissionsFilters.language} onChange={(event) => {
+                        setAllSubmissionsFilters((filters) => ({ ...filters, language: event.target.value }));
+                        setAllSubmissionsPage(1);
+                      }}>
+                        <option value="">All languages</option>
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="te">Telugu</option>
+                        <option value="ta">Tamil</option>
+                        <option value="kn">Kannada</option>
+                        <option value="ml">Malayalam</option>
+                        <option value="bn">Bengali</option>
+                        <option value="es">Spanish</option>
+                      </select>
+                    </label>
+                    <label>
+                      Role
+                      <input value={allSubmissionsFilters.role} onChange={(event) => {
+                        setAllSubmissionsFilters((filters) => ({ ...filters, role: event.target.value }));
+                        setAllSubmissionsPage(1);
+                      }} placeholder="Any role" />
+                    </label>
+                    <label>
+                      Care level
+                      <select value={allSubmissionsFilters.level} onChange={(event) => {
+                        setAllSubmissionsFilters((filters) => ({ ...filters, level: event.target.value }));
+                        setAllSubmissionsPage(1);
+                      }}>
+                        <option value="">All levels</option>
+                        <option value="0">Self-Care</option>
+                        <option value="1">Socio-Care</option>
+                        <option value="2">Universal Care</option>
+                      </select>
+                    </label>
+                    <button className="btn ghost" type="button" onClick={() => {
+                      setAllSubmissionsFilters({ testType: 'official', fromDate: '', toDate: '', language: '', role: '', level: '' });
+                      setAllSubmissionsPage(1);
+                    }}>Clear filters</button>
+                  </form>
                   {allSubmissionsError && <div className="modal-err" role="alert">{allSubmissionsError}</div>}
                   {allSubmissionsLoading ? (
                     <p role="status">Loading submissions…</p>
@@ -595,7 +784,9 @@ export function AdminView() {
                                 </th>
                               );
                             })}
+                            <th scope="col">Role</th>
                             <th scope="col">Account</th>
+                            <th scope="col">Record</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -604,14 +795,19 @@ export function AdminView() {
                               <td data-label="Respondent"><b>{submission.name}</b></td>
                               <td data-label="Email">{submission.email}</td>
                               <td data-label="Organization">{submission.organization || '—'}</td>
+                              <td data-label="Role">{submission.role || '—'}</td>
                               <td data-label="HuQ Score"><b>{submission.huq}/10</b></td>
                               <td data-label="Care Level">{submission.careLevel}</td>
-                              <td data-label="Test Type">{submission.version === 'quick' ? 'Quick / Beta' : 'Full'}</td>
+                              <td data-label="Test Type">{submission.official ? 'Official full test' : 'Unofficial preview'}</td>
+                              <td data-label="Language">{submission.language}</td>
                               <td data-label="Submitted">{new Date(submission.createdAt).toLocaleString()}</td>
                               <td data-label="Account">
                                 <span className={`chip ${submission.isGuest ? 'guest' : 'user'}`}>
                                   {submission.isGuest ? 'Guest' : 'User'}
                                 </span>
+                              </td>
+                              <td data-label="Record">
+                                <button className="btn ghost" type="button" onClick={() => loadSubmissionDetail(submission.id)}>Open</button>
                               </td>
                             </tr>
                           ))}
@@ -650,6 +846,85 @@ export function AdminView() {
                 </>
               )}
             </div>
+            {privacyActionNotice && <p className="admin-status-message" role="status">{privacyActionNotice}</p>}
+            {selectedSubmissionLoading && <p role="status">Loading record details…</p>}
+            {selectedSubmissionError && <p className="modal-err" role="alert">{selectedSubmissionError}</p>}
+            {selectedSubmission && (
+              <section className="big-card admin-record-detail" aria-labelledby="admin-record-title">
+                <div className="admin-record-detail-heading">
+                  <div>
+                    <span className="eyebrow">{selectedSubmission.official ? 'Official submission' : 'Unofficial preview'}</span>
+                    <h2 id="admin-record-title">{selectedSubmission.isAnonymized ? 'Anonymized participant' : (selectedSubmission.name || 'Participant')}</h2>
+                    <p>{selectedSubmission.email || 'Identity removed'} · {selectedSubmission.id} · {new Date(selectedSubmission.createdAt).toLocaleString()}</p>
+                  </div>
+                  <button className="btn ghost" type="button" onClick={() => setSelectedSubmission(null)}>Close record</button>
+                </div>
+                <div className="admin-record-meta">
+                  <span><b>Test:</b> {selectedSubmission.testVersion}</span>
+                  <span><b>Language:</b> {selectedSubmission.language}</span>
+                  <span><b>Book:</b> {selectedSubmission.bookVersion}</span>
+                  <span><b>Scoring:</b> {selectedSubmission.scoringVersion}</span>
+                  <span>
+                    <b>Consent:</b> {selectedSubmission.privacyConsent?.version || 'Not recorded'}
+                    {selectedSubmission.privacyConsent?.acceptedAt && ` · ${new Date(selectedSubmission.privacyConsent.acceptedAt).toLocaleString()}`}
+                  </span>
+                </div>
+                <div className="admin-profile-result">
+                  <h3>Generated profile</h3>
+                  <p className="admin-profile-huq">HuQ {Number(selectedSubmission.scores.huq || 0).toFixed(1)} / 10 · {levels[selectedSubmission.scores.level]?.name || 'N/A'}</p>
+                  <p>{huqAssessment[selectedSubmission.scores.level] || 'No profile narrative is available for this record.'}</p>
+                  <div className="admin-values-pillrow">
+                    {selectedSubmission.scores.values?.map((value) => (
+                      <div key={value.key} className="admin-val-pill">
+                        <span>{value.name}</span>
+                        <b>{Number(value.quotient || 0).toFixed(1)}/10</b>
+                        <small>{value.score}/60 · {levels[value.level]?.name || 'N/A'}</small>
+                        {value.aspects?.length > 0 && (
+                          <small>
+                            {value.aspects.map((score, index) => {
+                              const aspectName = values.find((definition) => definition.key === value.key)?.aspects?.[index]?.name;
+                              return `${aspectName || `Aspect ${index + 1}`}: ${score}/15`;
+                            }).join(' · ')}
+                          </small>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {!selectedSubmission.isAnonymized && (
+                  <div className="admin-demo-grid">
+                    {Object.entries(selectedSubmission.demographics || {}).map(([key, value]) => value ? (
+                      <div key={key}><b>{key}:</b> {value}</div>
+                    ) : null)}
+                  </div>
+                )}
+                <details className="admin-record-answers">
+                  <summary>Answers ({selectedSubmission.answers.length})</summary>
+                  <ol>
+                    {(selectedSubmission.version === 'quick' ? quickQuestions : questions).map((question) => {
+                      const mark = selectedSubmission.answers[question.index];
+                      const label = options.find((option) => option.marks === mark)?.label || 'No answer';
+                      return (
+                        <li key={question.index}>
+                          <span>{question.text}</span>
+                          <b>{label} ({mark || '—'})</b>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
+                {ownerAccess && (
+                  <div className="admin-privacy-actions">
+                    {!selectedSubmission.isAnonymized && (
+                      <button className="btn ghost" type="button" onClick={() => runPrivacyAction('anonymize')}>Anonymize participant data</button>
+                    )}
+                    <button className="btn primary" type="button" onClick={() => runPrivacyAction('delete')}>Delete participant data</button>
+                    <small>Anonymization removes names, email, demographics, account links, raw answers and failed-save copies, while retaining scores.</small>
+                  </div>
+                )}
+              </section>
+            )}
+            <AdminResearchTools token={token} onOwnerStatus={setOwnerAccess} />
           </>
         ) : null}
       </div>

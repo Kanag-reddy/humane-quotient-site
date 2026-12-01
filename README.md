@@ -19,7 +19,6 @@ Based on the book *“Test Your Humane Quotient”* (First Edition, Revised) by 
   - MongoDB is required for all account and submission storage; API requests return an error if the database is unavailable.
   - Production requires explicit MongoDB, JWT, and administrator environment variables; no default credentials or local database fallback are used.
   - Password hashing with **bcryptjs** and token issuance with **jsonwebtoken (JWT)**.
-  - HTML report emailing using **Nodemailer**.
   - Spreadsheet export via **ExcelJS**.
 
 ---
@@ -29,9 +28,8 @@ Based on the book *“Test Your Humane Quotient”* (First Edition, Revised) by 
 1. **User Authentication & Guest Mode**:
    - **Guest Mode**: Users can take the 96-question test and receive their profile and action plan immediately without logging in.
    - **Registered User Mode**: Users can sign up and log in. Their test history is securely associated with their user account and accessible under the **My History** dashboard.
-2. **Result Download & Email Sharing**:
+2. **Result Download**:
    - **Print / Save as PDF**: Users can print or save their full profile or action plan.
-   - **Email Sharing**: Users can enter any email address to dispatch their formatted HTML HuQ report directly.
 3. **Admin Console & User Data Query**:
    - Dedicated Administrator Console (`#/admin`).
    - Overview metrics: Total test submissions, registered users vs guests, average HuQ quotient, care-level breakdown (Self-Care, Socio-Care, Universal Care), and quotient averages.
@@ -58,12 +56,8 @@ JWT_SECRET=<generate-a-unique-random-secret-of-at-least-32-characters>
 ADMIN_EMAIL=your-admin@example.com
 ADMIN_PASSWORD=use-a-strong-unique-password
 
-# Optional: Email Service (SMTP)
-# SMTP_HOST=smtp.gmail.com
-# SMTP_PORT=587
-# SMTP_USER=your-email@gmail.com
-# SMTP_PASS=your-app-password
-# MAIL_FROM="Humane Quotient" <your-email@gmail.com>
+# Owner-only identified exports and privacy actions (comma-separated admin emails)
+# OWNER_EMAILS=owner@example.edu
 ```
 
 > **Important**: Configure `MONGODB_URI` and `JWT_SECRET` (at least 32 characters) before starting the application. The app does not store accounts or submissions locally; API requests return HTTP 503 while MongoDB is unavailable. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only needed when manually running `npm run admin:configure`; they are not needed by the deployed app once the admin exists in MongoDB. That command permanently deletes other admin accounts. Never commit `.env` or enter secrets in source code.
@@ -92,7 +86,11 @@ This builds the React app into `dist/` and runs the Express server on port 5000,
 1. Push the project to GitHub and import its repository into Vercel.
 2. Set the project root to the directory containing `package.json`.
 3. Use the Vite preset, `npm run build` as the build command, and `dist` as the output directory.
-4. Add `MONGODB_URI` (with `/huq` as the database path) and `JWT_SECRET` in Vercel's Production environment settings. Add the SMTP variables too if report email is required. The admin account is stored in MongoDB; `ADMIN_EMAIL` and `ADMIN_PASSWORD` are not needed at runtime.
+4. Add `MONGODB_URI` (with `/huq` as the database path) and `JWT_SECRET` in Vercel's Production environment settings. The admin account is stored in MongoDB; `ADMIN_EMAIL` and `ADMIN_PASSWORD` are not needed at runtime.
 5. Deploy, then check `/api/health`, registration/login, test submission, and admin access.
 
 The `/api/*` Vercel rewrite sends requests to `api/index.js`, which restores the original path for Express before the SPA fallback is applied. Configure the Vercel environment values independently; local `.env` values are not uploaded during deployment.
+
+## Research data operations
+
+The admin console supports official-only research exports, consent-version records, participant privacy requests, audit history, study availability controls, and failed-submission review and retry. Identified exports and anonymisation/deletion require `OWNER_EMAILS` in Vercel. The provisional privacy notice needs university legal and IT review. MongoDB Atlas backups and restore tests must be configured and verified separately; see [docs/RESEARCH_DATA_OPERATIONS.md](./docs/RESEARCH_DATA_OPERATIONS.md).

@@ -49,9 +49,33 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+function getOwnerEmails() {
+  return String(process.env.OWNER_EMAILS || '')
+    .split(/[;,]/)
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+function isOwner(user) {
+  return !!user && user.role === 'admin' &&
+    getOwnerEmails().includes(String(user.email || '').trim().toLowerCase());
+}
+
+function requireOwner(req, res, next) {
+  if (!getOwnerEmails().length) {
+    return res.status(503).json({ ok: false, error: 'Owner access is not configured. Set OWNER_EMAILS in the deployment environment.' });
+  }
+  if (!isOwner(req.user)) {
+    return res.status(403).json({ ok: false, error: 'Owner access required.' });
+  }
+  next();
+}
+
 module.exports = {
   JWT_SECRET,
   authenticateToken,
   optionalToken,
-  requireAdmin
+  requireAdmin,
+  requireOwner,
+  isOwner
 };

@@ -4,13 +4,16 @@ import { useTestResult } from '../context/TestContext';
 import { UserIcon, ShieldIcon, LogoutIcon } from './Icons';
 import { LANGUAGES, getLanguage, setLanguage } from '../i18n';
 
-export function Navbar({ currentRoute, setCurrentRoute }) {
+export function Navbar({ currentRoute, setCurrentRoute, siteSettings }) {
   const { user, isAuthenticated, isAdmin, logout, openAuthModal } = useAuth();
   const { result } = useTestResult();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [language, setLanguageState] = useState(() => getLanguage());
   const [languageOpen, setLanguageOpen] = useState(false);
   const languageRef = useRef(null);
+  const availableLanguages = siteSettings
+    ? LANGUAGES.filter(([code]) => siteSettings.enabledLanguages.includes(code))
+    : LANGUAGES;
 
   useEffect(() => {
     const closeLanguage = (event) => {
@@ -51,7 +54,7 @@ export function Navbar({ currentRoute, setCurrentRoute }) {
           aria-hidden="true"
           id="brandMark"
         />
-        <span className="huq-brand__text">
+        <span className="huq-brand__text" translate="no">
           Humane <b>Quotient</b>
         </span>
       </a>
@@ -137,7 +140,7 @@ export function Navbar({ currentRoute, setCurrentRoute }) {
           </button>
           {languageOpen && (
             <div className="nav-language-menu" role="listbox" aria-label="Choose language">
-              {LANGUAGES.map(([code, name]) => (
+              {availableLanguages.map(([code, name]) => (
                 <button
                   type="button"
                   role="option"

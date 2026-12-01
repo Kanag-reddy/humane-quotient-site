@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { TestProvider, useTestRouting } from './context/TestContext';
 import { useTest } from './context/TestContext';
@@ -32,22 +32,55 @@ function AppContent() {
   useLanguage();
   const { result, step, phase, setStep, setPhase, resetTest } = useTestRouting();
   const { setTestMode } = useTest();
+  const [siteSettings, setSiteSettings] = useState(null);
+  const [settingsError, setSettingsError] = useState('');
   const [currentRoute, setCurrentRoute] = useState(() => {
     const route = readRoute();
     return !result && !hasStoredResult() && (route === 'profile' || route === 'plan') ? 'test' : route;
   });
   const [displayRoute, setDisplayRoute] = useState(currentRoute);
   const [transitionState, setTransitionState] = useState('idle');
+  const forceProfileNavigationRef = useRef(false);
 
   useEffect(() => {
     const saved = sessionStorage.getItem('huq_language') || 'en';
     setLanguage(saved);
   }, []);
 
+  const loadSiteSettings = useCallback(async () => {
+    try {
+      const response = await fetch('/api/public-config');
+      const data = await response.json();
+      if (!response.ok || !data.ok || !data.settings) {
+        throw new Error(data.error || 'Could not load test settings.');
+      }
+      setSiteSettings(data.settings);
+      setSettingsError('');
+    } catch (error) {
+      setSiteSettings(null);
+      setSettingsError(error.message || 'Could not load test settings.');
+      console.error('Public test settings unavailable:', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSiteSettings();
+    window.addEventListener('huq-settings-change', loadSiteSettings);
+    return () => window.removeEventListener('huq-settings-change', loadSiteSettings);
+  }, [loadSiteSettings]);
+
+  useEffect(() => {
+    if (!siteSettings) return;
+    const saved = sessionStorage.getItem('huq_language') || 'en';
+    if (!siteSettings.enabledLanguages.includes(saved)) setLanguage('en');
+  }, [siteSettings]);
+
   useEffect(() => {
     const handleLocation = () => {
       let route = readRoute();
-      if (!result && !hasStoredResult() && (route === 'profile' || route === 'plan')) {
+      const forceProfileNavigation = forceProfileNavigationRef.current && route === 'profile';
+      forceProfileNavigationRef.current = false;
+      if (!forceProfileNavigation && !result && !hasStoredResult() && (route === 'profile' || route === 'plan')) {
         window.history.replaceState(window.history.state, '', '#/test');
         route = 'test';
       }
@@ -112,6 +145,7 @@ function AppContent() {
       setCurrentRoute(route);
       return;
     }
+    if (forceProfile && route === 'profile') forceProfileNavigationRef.current = true;
     window.location.hash = `#/${route}`;
     setCurrentRoute(route);
   };
@@ -125,14 +159,18 @@ function AppContent() {
 
   return (
     <div className={`app-layout${displayRoute !== 'home' ? ' huq-type' : ''}`}>
-      <Navbar currentRoute={currentRoute} setCurrentRoute={navigateTo} />
+      <Navbar currentRoute={currentRoute} setCurrentRoute={navigateTo} siteSettings={siteSettings} />
 
       <main id="app" tabIndex={-1}>
         <div className={`route-view ${transitionState}${displayRoute === 'home' ? ' huq-sections' : ''}`} aria-live={transitionState === 'enter' ? 'polite' : undefined}>
         <Suspense fallback={<div className="route-loading" role="status">Loading page…</div>}>
         {displayRoute === 'home' && (
           <HomeView
+            siteSettings={siteSettings}
+            settingsError={settingsError}
             onStartTest={(mode) => {
+              if (!siteSettings?.testOpen || !siteSettings.enabledLanguages.includes(sessionStorage.getItem('huq_language') || 'en')) return;
+              if (mode === 'quick' && !siteSettings.quickPreviewEnabled) return;
               setTestMode(mode);
               navigateTo('test');
             }}
@@ -145,8 +183,10 @@ function AppContent() {
 
         {displayRoute === 'test' && (
           <TestView
+            siteSettings={siteSettings}
+            settingsError={settingsError}
             onFinishTest={() => navigateTo('profile', true)}
-            onGoProfile={() => navigateTo('profile')}
+            onGoProfile={() => navigateTo('profile', true)}
             onStepChange={changeTestStep}
           />
         )}
@@ -188,7 +228,7 @@ function AppContent() {
 
       <footer className="foot huq-footer huq-footer--keep-spacing">
         <img className="huq-footer__mark" src="/huq-design/img/logo-flower.webp" width="46" height="46" alt="" />
-        <p className="huq-footer__title">Humane <b>Quotient</b></p>
+        <p className="huq-footer__title" translate="no">Humane <b>Quotient</b></p>
         <div className="huq-footer__orn" aria-hidden="true"><i></i><u></u><i></i></div>
         <p className="one-line huq-footer__line">
           Based on the book <em>Test Your Humane Quotient</em> (First Edition, Revised) by Dr Rachiraju Sai Krishna &amp; Prof Dr Thothathri Venugopal.
