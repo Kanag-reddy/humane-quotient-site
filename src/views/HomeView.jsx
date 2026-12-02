@@ -236,12 +236,12 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
               <h3>Self-Care</h3>
               <p>Care solely for the individual, with little or no regard for others.</p>
             </div>
-            <div className="c c2" data-reveal style={{ '--reveal-delay': '80ms' }}>
+            <div className="c c2" data-reveal style={{ '--reveal-delay': '420ms' }}>
               <div className="big">We</div>
               <h3>Socio-Care</h3>
               <p>Care for one’s family, friends and community with kindness and loyalty.</p>
             </div>
-            <div className="c c3" data-reveal style={{ '--reveal-delay': '160ms' }}>
+            <div className="c c3" data-reveal style={{ '--reveal-delay': '840ms' }}>
               <div className="big">He</div>
               <h3>Universal Care</h3>
               <p>Care for all people with compassion, kindness and empathy.</p>

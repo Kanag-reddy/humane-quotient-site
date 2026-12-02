@@ -25,6 +25,7 @@ export function StreamSVG() {
         r={(4 + i * 1.1).toFixed(1)}
         fill="#FFFDE9"
         opacity="0.9"
+        style={{ '--flow-delay': `${i * 120}ms` }}
       />
     );
   });
