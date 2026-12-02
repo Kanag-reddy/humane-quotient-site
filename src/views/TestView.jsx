@@ -118,12 +118,15 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange, siteSettings
     submissionStartedRef.current = true;
     setPhase('saving');
     setSavingErr('');
+    let profileOpened = false;
     try {
-      await submitTest(answerOverride);
-      onFinishTest();
+      await submitTest(answerOverride, () => {
+        profileOpened = true;
+        onFinishTest();
+      });
     } catch (error) {
       submissionStartedRef.current = false;
-      setSavingErr(error.message || 'We could not reach the server.');
+      if (!profileOpened) setSavingErr(error.message || 'We could not reach the server.');
     }
   }, [onFinishTest, setPhase, submitTest]);
 

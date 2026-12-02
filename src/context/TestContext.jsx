@@ -94,6 +94,7 @@ export function TestProvider({ children }) {
   const [privacyConsent, setPrivacyConsent] = useState(() => readSessionJson('huq_privacyConsent', null));
   const [isSubmitted, setIsSubmitted] = useState(() => readSessionText('huq_submitted') === 'true');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState(() => readSessionText('huq_submissionError') === 'true');
 
   // Sync the logged-in user name to demographics if available
   useEffect(() => {
@@ -172,7 +173,7 @@ export function TestProvider({ children }) {
     return null;
   };
 
-  const submitTest = async (answerOverride = null) => {
+  const submitTest = async (answerOverride = null, onResultReady = null) => {
     const effectiveAnswers = Array.isArray(answerOverride) ? answerOverride : answers;
     const computed = computeAndSetResult(effectiveAnswers);
     if (!computed) {
@@ -183,7 +184,10 @@ export function TestProvider({ children }) {
     }
 
     setIsSubmitting(true);
+    setSubmissionError(false);
+    writeSession('huq_submissionError', '');
     try {
+      if (typeof onResultReady === 'function') onResultReady();
       const stableSubmissionId = submissionId || (window.crypto && typeof window.crypto.randomUUID === 'function'
         ? window.crypto.randomUUID()
         : `huq-${window.crypto ? Array.from(window.crypto.getRandomValues(new Uint32Array(4))).map((part) => part.toString(16)).join('') : `${Date.now()}-${Math.random().toString(16).slice(2)}`}`);
@@ -231,6 +235,8 @@ export function TestProvider({ children }) {
           writeSession('huq_failed_submission', payload);
           await reportPendingFailure();
         }
+        setSubmissionError(true);
+        writeSession('huq_submissionError', 'true');
         throw lastError || new Error('Failed to submit test.');
       }
 
@@ -244,6 +250,8 @@ export function TestProvider({ children }) {
       setIsSubmitted(true);
       writeSession('huq_subId', data.id);
       writeSession('huq_submitted', 'true');
+      setSubmissionError(false);
+      writeSession('huq_submissionError', '');
       sessionStorage.removeItem('huq_failed_submission');
 
       return data;
@@ -260,7 +268,8 @@ export function TestProvider({ children }) {
     setPhase('intro');
     setSubmissionId('');
     setIsSubmitted(false);
-    ['huq_answers', 'huq_result', 'huq_subId', 'huq_submitted'].forEach((key) => {
+    setSubmissionError(false);
+    ['huq_answers', 'huq_result', 'huq_subId', 'huq_submitted', 'huq_submissionError'].forEach((key) => {
       try {
         sessionStorage.removeItem(key);
       } catch (error) {
@@ -280,14 +289,17 @@ export function TestProvider({ children }) {
     setPhase('intro');
     setSubmissionId('');
     setIsSubmitted(false);
+    setSubmissionError(false);
     writeSession('huq_answers', freshAnswers);
-    ['huq_result', 'huq_subId', 'huq_submitted'].forEach((key) => {
+    ['huq_result', 'huq_subId', 'huq_submitted', 'huq_submissionError'].forEach((key) => {
       try { sessionStorage.removeItem(key); } catch (error) { console.error(`Could not clear ${key} from this browser session.`, error); }
     });
   }, []);
 
   const loadSavedResult = (savedResult, savedAnswers = null, savedDemo = null) => {
     setResult(savedResult);
+    setSubmissionError(false);
+    writeSession('huq_submissionError', '');
     if (savedAnswers) setAnswers(savedAnswers);
     if (savedDemo) setDemographics(savedDemo);
     setPhase('profile');
@@ -304,6 +316,7 @@ export function TestProvider({ children }) {
     phase,
     submissionId,
     isSubmitted,
+    submissionError,
     privacyConsent,
     acceptPrivacyConsent,
     isSubmitting,

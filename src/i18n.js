@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { EXTRA_TRANSLATIONS, EXTRA_TRANSLATION_TEMPLATES } from './i18n-extra';
 
 const LANGUAGES = [
@@ -72,11 +72,11 @@ function matchTemplate(parts, text) {
 
 function lookupTranslation(text, depth = 0) {
   const normalized = normalize(text);
-  const translated = dictionary?.[hash(normalized)];
-  if (translated !== undefined) return translated;
-
   const extraTranslation = EXTRA_TRANSLATIONS[currentLanguage]?.[normalized];
   if (extraTranslation !== undefined) return extraTranslation;
+
+  const translated = dictionary?.[hash(normalized)];
+  if (translated !== undefined) return translated;
 
   const templates = compiledTemplates(currentLanguage);
   for (const { parts, names, target } of templates) {
@@ -111,11 +111,19 @@ function lookupTranslation(text, depth = 0) {
 }
 
 export function useLanguage() {
+  // Keep the source records through React StrictMode's development effect replay.
+  const translationStateRef = useRef(null);
+  if (!translationStateRef.current) {
+    translationStateRef.current = {
+      records: new WeakMap(),
+      markupRecords: new WeakMap(),
+      translatedMarkup: new WeakSet(),
+      attributeRecords: new WeakMap()
+    };
+  }
+
   useEffect(() => {
-    const records = new WeakMap();
-    const markupRecords = new WeakMap();
-    const translatedMarkup = new WeakSet();
-    const attributeRecords = new WeakMap();
+    const { records, markupRecords, translatedMarkup, attributeRecords } = translationStateRef.current;
     const attrs = ['alt', 'aria-description', 'aria-label', 'placeholder', 'title'];
 
     const hasMatchingChildren = (target, source) => {
@@ -220,6 +228,7 @@ export function useLanguage() {
     const translateNode = (node) => {
       if (node.nodeType === Node.ELEMENT_NODE && node.closest('[translate="no"]')) return;
       if (node.nodeType === Node.TEXT_NODE && node.parentElement?.closest('[translate="no"]')) return;
+      if (node.nodeType === Node.ELEMENT_NODE) attrs.forEach((attr) => translateAttribute(node, attr));
       if (isInsideTranslatedMarkup(node)) return;
       if (node.nodeType === Node.TEXT_NODE) {
         const current = node.nodeValue;
@@ -240,7 +249,6 @@ export function useLanguage() {
         return;
       }
       if (node.nodeType !== Node.ELEMENT_NODE) return;
-      attrs.forEach((attr) => translateAttribute(node, attr));
 
       const currentMarkup = node.innerHTML;
       let markupRecord = markupRecords.get(node);
@@ -267,7 +275,45 @@ export function useLanguage() {
       node.childNodes.forEach(translateNode);
     };
 
-    const translateDocument = () => translateNode(document.body);
+    const restoreTranslations = (node) => {
+      if (node.nodeType === Node.ELEMENT_NODE && node.closest('[translate="no"]')) return;
+      if (node.nodeType === Node.TEXT_NODE && node.parentElement?.closest('[translate="no"]')) return;
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        const record = records.get(node);
+        if (record && node.nodeValue === record.translated) {
+          record.translated = record.original;
+          if (node.nodeValue !== record.original) node.nodeValue = record.original;
+        }
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+      const elementRecords = attributeRecords.get(node);
+      if (elementRecords) {
+        elementRecords.forEach((record, attr) => {
+          if (node.getAttribute(attr) === record.translated) {
+            if (node.getAttribute(attr) !== record.original) node.setAttribute(attr, record.original);
+            record.translated = record.original;
+          }
+        });
+      }
+
+      const markupRecord = markupRecords.get(node);
+      if (markupRecord && translatedMarkup.has(node)) {
+        if (node.innerHTML === markupRecord.translated) {
+          applyMarkup(node, markupRecord.original);
+          markupRecord.translated = node.innerHTML;
+        }
+      }
+      translatedMarkup.delete(node);
+      node.childNodes.forEach(restoreTranslations);
+    };
+
+    const translateDocument = () => {
+      restoreTranslations(document.body);
+      translateNode(document.body);
+    };
     const observer = new MutationObserver((changes) => {
       changes.forEach((change) => {
         if (change.type === 'attributes') {

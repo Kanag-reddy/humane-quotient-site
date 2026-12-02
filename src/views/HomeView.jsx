@@ -111,7 +111,7 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
           <div>
             <span className="eyebrow pill-eb">A self-reflection tool for eight humane values</span>
             <h1>
-              <small>Test your</small>Humane<br />Quotient
+              <small>Test your</small><span translate="no">Humane<br />Quotient</span>
             </h1>
             <p className="lead">
               How far has your care evolved — from caring for yourself, to caring for family and community, to caring for everyone? Discover your Humane Quotient and a path to grow it.
@@ -324,7 +324,7 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
         </div>
       </section>
 
-      <section id="explore" aria-labelledby="explore-heading">
+      <section id="explore" className="huq-no-divider" aria-labelledby="explore-heading">
         <div className="wrap">
           <div data-reveal style={{ maxWidth: '760px', '--reveal-delay': '0ms' }}>
             <span className="eyebrow">Explore</span>

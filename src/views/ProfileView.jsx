@@ -49,7 +49,7 @@ function describeAspectBand(score) {
 }
 
 export function ProfileView({ onGoPlan, onRetake }) {
-  const { result, demographics } = useTest();
+  const { result, demographics, submissionError, isSubmitting, submitTest } = useTest();
   const { user } = useAuth();
 
   const [revealed, setRevealed] = useState(false);
@@ -106,6 +106,12 @@ export function ProfileView({ onGoPlan, onRetake }) {
     clearAnimationTimers();
     setBloomActive(false);
     scheduleAnimation(() => setBloomActive(true), 150);
+  };
+
+  const handleRetrySave = () => {
+    submitTest().catch((error) => {
+      console.error('Could not retry saving the test response.', error);
+    });
   };
 
   if (!result) {
@@ -187,6 +193,19 @@ export function ProfileView({ onGoPlan, onRetake }) {
       {/* Flower Card (Gated or Revealed) */}
       <div className="wrap pull">
         <div className={`big-card fl-card ${!revealed ? 'locked' : ''}`} id="flCard">
+          {isSubmitting && !submissionError && (
+            <div className="note submission-warning" role="status">
+              <p>Saving your test response…</p>
+            </div>
+          )}
+          {submissionError && (
+            <div className="note submission-warning" role="alert">
+              <p>Your profile is available in this browser session, but we could not save your test response.</p>
+              <button className="btn ghost" type="button" onClick={handleRetrySave} disabled={isSubmitting}>
+                Retry save
+              </button>
+            </div>
+          )}
           <div className="fl-res">
             <div className="fl-flower">
               <div className="fl-stack">
