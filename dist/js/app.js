@@ -62,8 +62,13 @@
   (function restore() {
     const a = store.get('huq.answers');
     if (Array.isArray(a) && a.length === H.totalQuestions) state.answers = a;
-    const d = store.get('huq.demo'); if (d) state.demo = d;
-    state.sent = !!store.get('huq.sent'); state.mailed = !!store.get('huq.mailed');
+    const d = store.get('huq.demo');
+    if (d && typeof d === 'object') {
+      delete d.email;
+      state.demo = d;
+      store.set('huq.demo', state.demo);
+    }
+    state.sent = !!store.get('huq.sent');
     state.subId = store.get('huq.subId') || '';
     if (complete()) state.result = H.score(state.answers);
     const savedRoute = location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -503,10 +508,9 @@
         <p class="lead" style="font-size:1.1rem">Eight steps, twelve statements each. Think of a <b>typical week</b> in your life and answer as you truly are — not as you wish to be. There are no right or wrong answers. It takes about 12 minutes.</p>
         <div class="privacy"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A8450F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
           <div><b>Your privacy.</b> Your responses are stored <b>confidentially</b> and used only for data interpretation and research on the Humane Quotient. Taking part is entirely voluntary for Self Analysis.</div></div>
-        <p style="margin-bottom:6px"><b>About you</b> — all fields are required to create your profile and email you the report:</p>
+        <p style="margin-bottom:6px"><b>About you</b> — these details help create your profile:</p>
         <div class="fields f2">
-          <div class="field"><label for="f-name">Full name <span class="req" aria-hidden="true">*</span></label><input id="f-name" type="text" autocomplete="name" maxlength="80" required value="${esc(state.demo.name || '')}"></div>
-          <div class="field"><label for="f-email">Email id <span class="req" aria-hidden="true">*</span></label><input id="f-email" type="email" autocomplete="email" maxlength="254" required value="${esc(state.demo.email || '')}"></div>
+          <div class="field" style="grid-column:1/-1"><label for="f-name">Full name <span class="req" aria-hidden="true">*</span></label><input id="f-name" type="text" autocomplete="name" maxlength="80" required value="${esc(state.demo.name || '')}"></div>
         </div>
         <div class="fields f2">${sel('f-age', 'Age group', ['Below 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65+'], state.demo.age)}${sel('f-gender', 'Gender', ['Female', 'Male', 'Non-binary / Other', 'Prefer not to say'], state.demo.gender)}</div>
         <div class="fields f2">${sel('f-role', 'Role', H.profile.roles, state.demo.role)}${txt('f-org', 'Organization', state.demo.organization, 'organization')}</div>
@@ -517,7 +521,6 @@
           <div class="field"><label for="f-stage" id="l-stage">Year of study <span class="req" aria-hidden="true">*</span></label><select id="f-stage"></select></div>
         </div>
         <p class="fine" id="formerr" role="alert" hidden></p>
-        <p class="fine">Your name and email are used only to prepare your profile and send you your report. They are not saved with your confidential responses.</p>
         <div class="note" style="margin-bottom:26px">HuQ is designed for honest <b>self-evaluation and personal growth</b>. HuQ is not for judging, comparing or labelling individuals.</div>
         <button class="btn primary" id="start">I understand — begin the test →</button>
       </div></div></div>`;
@@ -540,13 +543,13 @@
     if (rt) rt.onclick = () => { resetAll(); testIntro(); setNav('test'); window.scrollTo(0, 0); };
     document.getElementById('start').onclick = () => {
       const r = val('f-role'), ac = H.profile.academic[r], isOther = r === H.profile.other;
-      const d = { name: val('f-name').trim(), email: val('f-email').trim(), age: val('f-age'), gender: val('f-gender'), role: r,
+      const d = { name: val('f-name').trim(), age: val('f-age'), gender: val('f-gender'), role: r,
         roleOther: isOther ? val('f-roleother').trim() : '', organization: val('f-org').trim(), qualification: val('f-qual'), qualificationOther: val('f-qual') === H.profile.other ? val('f-qualother').trim() : '',
         course: ac ? val('f-course').trim() : '', stage: ac ? val('f-stage') : '' };
       const err = document.getElementById('formerr');
-      const bad = !d.name ? 'f-name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email) ? 'f-email' : !d.age ? 'f-age' : !d.gender ? 'f-gender' : !d.role ? 'f-role' : (isOther && !d.roleOther) ? 'f-roleother' : !d.organization ? 'f-org' : !d.qualification ? 'f-qual' : (d.qualification === H.profile.other && !d.qualificationOther) ? 'f-qualother' : (ac && !d.course) ? 'f-course' : (ac && !d.stage) ? 'f-stage' : '';
+      const bad = !d.name ? 'f-name' : !d.age ? 'f-age' : !d.gender ? 'f-gender' : !d.role ? 'f-role' : (isOther && !d.roleOther) ? 'f-roleother' : !d.organization ? 'f-org' : !d.qualification ? 'f-qual' : (d.qualification === H.profile.other && !d.qualificationOther) ? 'f-qualother' : (ac && !d.course) ? 'f-course' : (ac && !d.stage) ? 'f-stage' : '';
       if (bad) {
-        err.hidden = false; err.textContent = bad === 'f-email' ? 'Please enter a valid email id.' : 'Please complete every field to continue.';
+        err.hidden = false; err.textContent = 'Please complete every field to continue.';
         document.getElementById(bad).focus(); return;
       }
       err.hidden = true;
@@ -564,8 +567,8 @@
     return 0;
   }
   function resetAll() {
-    state.answers = Array(H.totalQuestions).fill(0); state.result = null; state.sent = false; state.mailed = false; state.subId = ''; state.phase = 'intro'; state.step = 0;
-    store.del('huq.answers'); store.del('huq.sent'); store.del('huq.mailed'); store.del('huq.subId');
+    state.answers = Array(H.totalQuestions).fill(0); state.result = null; state.sent = false; state.subId = ''; state.phase = 'intro'; state.step = 0;
+    store.del('huq.answers'); store.del('huq.sent'); store.del('huq.subId');
   }
 
   function testStep() {
@@ -657,12 +660,12 @@
     if (!state.subId) state.subId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
     store.set('huq.subId', state.subId);
     fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
-      body: JSON.stringify({ answers: state.answers, demographics: state.demo, name: state.demo.name, email: state.demo.email, submissionId: state.subId }) })
+      body: JSON.stringify({ answers: state.answers, demographics: state.demo, name: state.demo.name, submissionId: state.subId }) })
       .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
       .then(({ ok, j }) => {
         if (!ok || !j || !j.ok) throw new Error((j && j.error) || 'save failed');
         if (state.phase !== 'saving' || currentRoute() !== 'test') return;
-        state.sent = true; store.set('huq.sent', true); state.mailed = !!j.emailed; store.set('huq.mailed', state.mailed);
+        state.sent = true; store.set('huq.sent', true);
         later(goProfile, Math.max(0, 1000 - (Date.now() - t0)));
       })
       .catch((e) => saveFailed(e && e.name === 'AbortError' ? 'The connection timed out.' : (e && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : 'We could not reach the server.')))
@@ -738,7 +741,7 @@
       <div class="chars rv">${chars}</div>
 
       <div class="cta-row"><a class="btn primary" href="#/plan">See my action plan →</a><button class="btn ghost" id="print">Print / save as PDF</button><a class="btn ghost" href="#/test" id="again">Retake the test</a></div>
-      <p class="savednote">${state.sent ? 'Your response was recorded confidentially. Thank you for contributing to HuQ research.' + (state.mailed ? ' Your report has been emailed to ' + esc(state.demo.email) + '.' : ' We could not email your report right now; you can print or save this page instead.') : 'Your profile is shown here; your response could not be recorded right now.'}</p>
+      <p class="savednote">${state.sent ? 'Your response was recorded confidentially. Thank you for contributing to HuQ research.' : 'Your profile is shown here; your response could not be recorded right now.'}</p>
     </div></section>`;
 
     $app.innerHTML = `
