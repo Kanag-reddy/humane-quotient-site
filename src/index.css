@@ -654,6 +654,8 @@ h1,h2,h3,h4{font-weight:600}
 [data-reveal]{--reveal-delay:0ms;transition:opacity .45s var(--ease) var(--reveal-delay),transform .45s var(--ease) var(--reveal-delay)}
 html.reveal-ready [data-reveal]:not(.is-visible){opacity:0;transform:translateY(24px)}
 [data-reveal].is-visible{opacity:1;transform:translateY(0)}
+html.reveal-ready .stream[data-reveal]:not(.is-visible),
+html.reveal-ready .stream[data-reveal].is-visible{opacity:1;transform:none}
 #about,#care,#values,#explore,#how{padding:clamp(10px,2vw,26px) max(var(--panel-gap),env(safe-area-inset-right)) clamp(10px,2vw,26px) max(var(--panel-gap),env(safe-area-inset-left))}
 #about>.wrap,#care>.wrap,#values>.wrap,#explore>.wrap,#how>.wrap{background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.34));backdrop-filter:var(--panel-blur);-webkit-backdrop-filter:var(--panel-blur);border:1px solid rgba(255,255,255,.85);border-radius:clamp(20px,2.4vw,28px);padding:var(--panel-pad);box-shadow:0 0 0 1px rgba(213,189,175,.45),0 24px 70px rgba(71,5,0,.12),inset 0 1px 0 rgba(255,255,255,.95)}
 /* The detail panel indicates the selected value; reserve the hotspot outline for keyboard focus. */
