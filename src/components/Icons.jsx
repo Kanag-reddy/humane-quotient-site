@@ -1,69 +1,7 @@
 import React from 'react';
 
-const ICONS = {
-  se: (
-    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-  ),
-  em: (
-    <>
-      <circle cx="12" cy="12" r="2.4" />
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-        const a = (i * Math.PI) / 4;
-        return (
-          <circle
-            key={i}
-            cx={(12 + 8 * Math.sin(a)).toFixed(2)}
-            cy={(12 - 8 * Math.cos(a)).toFixed(2)}
-            r="1.5"
-          />
-        );
-      })}
-    </>
-  ),
-  in: (
-    <>
-      <path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z" />
-      <path d="M8.8 12l2.3 2.3L15.5 9.8" />
-    </>
-  ),
-  ac: (
-    <>
-      <circle cx="9" cy="12" r="5.2" />
-      <circle cx="15" cy="12" r="5.2" />
-    </>
-  ),
-  re: (
-    <>
-      <circle cx="12" cy="7" r="2.3" />
-      <circle cx="5.8" cy="9.5" r="2" />
-      <circle cx="18.2" cy="9.5" r="2" />
-      <path d="M3 18c3.2 3 15 3 18 0" />
-      <path d="M8 14.5c1.2-1.2 2.4-1.6 4-1.6s2.8.4 4 1.6" />
-    </>
-  ),
-  eq: (
-    <>
-      <path d="M12 4v16M7 20h10M5 7.5h14" />
-      <path d="M5 7.5L2.6 13.5a2.6 2.6 0 0 0 4.8 0zM19 7.5l-2.4 6a2.6 2.6 0 0 0 4.8 0z" />
-    </>
-  ),
-  di: (
-    <>
-      <path d="M12 3l9 9-9 9-9-9z" />
-      <path d="M12 8l4 4-4 4-4-4z" />
-    </>
-  ),
-  ic: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <ellipse cx="12" cy="12" rx="4" ry="9" />
-      <path d="M3 12h18" />
-    </>
-  )
-};
-
 export function ValueIcon({ name, size = 22, color = 'currentColor', className = '' }) {
-  const content = ICONS[name] || ICONS.se;
+  const iconIndex = { se: 1, em: 2, in: 3, ac: 4, re: 5, eq: 6, di: 7, ic: 8 }[name] || 1;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -77,7 +15,14 @@ export function ValueIcon({ name, size = 22, color = 'currentColor', className =
       className={className}
       aria-hidden="true"
     >
-      {content}
+      <image
+        href={`/img/value-icons/value-${iconIndex}.png`}
+        x="0"
+        y="0"
+        width="24"
+        height="24"
+        preserveAspectRatio="xMidYMid meet"
+      />
     </svg>
   );
 }

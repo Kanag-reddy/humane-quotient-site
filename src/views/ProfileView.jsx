@@ -162,7 +162,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
   const displayName = demographics.name || (user && user.name) || 'Your';
 
   return (
-    <div className="profile-report-page">
+    <div className={`profile-report-page${revealed ? '' : ' profile-locked'}`}>
       <section className="prof-hero huq-hero--art">
         <PetalsBackground />
 
@@ -176,11 +176,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
             </div>
           ) : (
             <div className="hx hx-res" style={{ display: 'block' }}>
-              <div className="sc">
-                <b>{(Math.round(result.huq * 10) / 10).toFixed(1)}</b>
-                <span>/ 10</span>
-              </div>
-              <br />
               <span className="lvl" style={{ background: currentLevel.color, color: currentLevel.ink }}>
                 {currentLevel.name} is your priority
               </span>
@@ -208,28 +203,35 @@ export function ProfileView({ onGoPlan, onRetake }) {
           )}
           <div className="fl-res">
             <div className="fl-flower">
-              <div className="fl-stack">
-                {!revealed ? (
-                  <>
+              {!revealed ? (
+                <button className="fl-bud-trigger" type="button" onClick={handleReveal} aria-label="Reveal your Humane Quotient profile">
+                  <div className="fl-stack">
                     <BudSVG isOpen={budOpen} />
-                  </>
-                ) : (
-                  <FlowerSVG result={result} onReplay={handleReplayBloom} isBlooming={bloomActive} />
-                )}
-              </div>
-
-              {!revealed && (
-                <button className="reveal-cta" type="button" onClick={handleReveal}>
-                  Click / Tap to reveal your profile
+                  </div>
                 </button>
-              )}
-
-              {revealed && (
-                <div className="legend fl-keywrap">
-                  <FlowerKey result={result} />
+              ) : (
+                <div className="fl-stack">
+                  <FlowerSVG result={result} onReplay={handleReplayBloom} isBlooming={bloomActive} />
                 </div>
               )}
             </div>
+
+            {revealed && (
+              <div className="profile-score-panel">
+                <span className="eyebrow">Your Humane Quotient</span>
+                <div className="profile-score">
+                  <b>{(Math.round(result.huq * 10) / 10).toFixed(1)}</b>
+                  <span>/ 10</span>
+                </div>
+                <p>{huqAssessment[result.level]}</p>
+              </div>
+            )}
+
+            {revealed && (
+              <div className="legend fl-keywrap">
+                <FlowerKey result={result} />
+              </div>
+            )}
 
             {revealed && (
               <div className="fl-details">

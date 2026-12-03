@@ -151,7 +151,7 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
           <div>
             <span className="eyebrow pill-eb">A self-reflection tool for eight humane values</span>
             <h1>
-              <small>Test your</small><span translate="no">Humane<br />Quotient</span>
+              <small>Test your</small><span translate="no">Humane<br /><span className="huq-q">Q</span>uotient</span>
             </h1>
             <p className="lead">
               How far has your care evolved — from caring for yourself, to caring for family and community, to caring for everyone? Discover your Humane Quotient and a path to grow it.
