@@ -179,7 +179,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
               <span className="lvl" style={{ background: currentLevel.color, color: currentLevel.ink }}>
                 {currentLevel.name} is your priority
               </span>
-              <p className="d">{huqAssessment[result.level]}</p>
             </div>
           )}
         </div>

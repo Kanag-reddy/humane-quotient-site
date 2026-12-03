@@ -284,6 +284,7 @@ section{padding:var(--space-section) 0}
 .profile-score span{color:var(--bronze);font-size:1.2rem}
 .profile-score-panel p{max-width:42ch;margin:12px auto 0;color:var(--text-soft)}
 .profile-report-page:not(.profile-locked) .prof-hero{padding:clamp(24px,4vh,44px) 0 clamp(66px,8vh,90px)}
+.profile-report-page:not(.profile-locked) .pull{margin-top:calc(-1 * clamp(48px,4vw,64px))}
 .submission-warning{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .submission-warning p{flex:1 1 280px;margin:0}
 .submission-warning .btn{flex:none}
