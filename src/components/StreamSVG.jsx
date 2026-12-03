@@ -38,8 +38,6 @@ export function StreamSVG() {
         <span>Universal Care</span>
       </div>
       <svg
-        className="parallax"
-        data-parallax
         viewBox="0 64 1100 130"
         role="img"
         aria-label="A stream widening into a river and then an ocean: care growing from Self-Care to Socio-Care to Universal Care"

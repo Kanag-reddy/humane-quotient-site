@@ -47,6 +47,46 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const river = document.querySelector('#care .stream svg');
+    const care = document.querySelector('#care .care');
+    const steps = Array.from(document.querySelectorAll('#care .care-flow-step'));
+    if (!river || !care || steps.length === 0) return undefined;
+
+    const root = document.documentElement;
+    root.classList.add('river-scroll-ready');
+    let frame = 0;
+    const progressFor = (top) => Math.max(0, Math.min(1, ((window.innerHeight * 0.9) - top) / (window.innerHeight * 0.55)));
+    const update = () => {
+      frame = 0;
+      const riverProgress = progressFor(river.getBoundingClientRect().top);
+      river.parentElement.style.setProperty('--river-clip', `${((1 - riverProgress) * 100).toFixed(2)}%`);
+
+      const careProgress = progressFor(care.getBoundingClientRect().top);
+      steps.forEach((step, index) => {
+        step.classList.toggle('is-flow-visible', careProgress >= [0.04, 0.4, 0.76][index]);
+      });
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    update();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+      root.classList.remove('river-scroll-ready');
+      river.parentElement.style.removeProperty('--river-clip');
+      steps.forEach((step) => step.classList.remove('is-flow-visible'));
+    };
+  }, []);
+
+  useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reduceMotion.matches) return undefined;
 
@@ -226,22 +266,22 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
             </p>
           </div>
 
-          <div className="stream" data-reveal style={{ '--reveal-delay': '80ms' }}>
+          <div className="stream">
             <StreamSVG />
           </div>
 
           <div className="care">
-            <div className="c c1" data-reveal style={{ '--reveal-delay': '0ms' }}>
+            <div className="c c1 care-flow-step">
               <div className="big">I</div>
               <h3>Self-Care</h3>
               <p>Care solely for the individual, with little or no regard for others.</p>
             </div>
-            <div className="c c2" data-reveal style={{ '--reveal-delay': '420ms' }}>
+            <div className="c c2 care-flow-step">
               <div className="big">We</div>
               <h3>Socio-Care</h3>
               <p>Care for one’s family, friends and community with kindness and loyalty.</p>
             </div>
-            <div className="c c3" data-reveal style={{ '--reveal-delay': '840ms' }}>
+            <div className="c c3 care-flow-step">
               <div className="big">He</div>
               <h3>Universal Care</h3>
               <p>Care for all people with compassion, kindness and empathy.</p>
