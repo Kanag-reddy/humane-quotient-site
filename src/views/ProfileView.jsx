@@ -184,9 +184,9 @@ export function ProfileView({ onGoPlan, onRetake }) {
         </div>
       </section>
 
-      {/* Flower Card (Gated or Revealed) */}
-      <div className="wrap pull">
-        <div className={`big-card fl-card ${!revealed ? 'locked' : ''}`} id="flCard">
+      {/* Profile results and full report */}
+      <div className="wrap pull profile-results-wrap">
+        <div className={`big-card fl-card profile-results-card ${!revealed ? 'locked' : ''}`} id="flCard">
           {isSubmitting && !submissionError && (
             <div className="note submission-warning" role="status">
               <p>Saving your test response…</p>
@@ -226,17 +226,14 @@ export function ProfileView({ onGoPlan, onRetake }) {
               </div>
             )}
           </div>
-        </div>
-      </div>
 
-      {revealed && (
-        <div className="wrap profile-details-wrap">
-          <div className="big-card profile-details-card">
-            <div className="legend fl-keywrap">
-              <FlowerKey result={result} />
-            </div>
+          {revealed && (
+            <div className="profile-details-card">
+              <div className="legend fl-keywrap">
+                <FlowerKey result={result} />
+              </div>
 
-            <div className="fl-details">
+              <div className="fl-details">
                 <div className="strong">
                   <span className="eyebrow">
                     Your strongest quotient{topValues.length > 1 ? 's' : ''}
@@ -289,17 +286,15 @@ export function ProfileView({ onGoPlan, onRetake }) {
                     </div>
                   );
                 })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* Extended Profile Content (Rendered upon reveal) */}
-      {revealed && <div className="huq-divider" aria-hidden="true"></div>}
-      {revealed && (
-        <section style={{ paddingTop: '36px' }}>
-          <div className="wrap">
-            <div className="personal-report" aria-labelledby="personal-report-heading">
+          {revealed && (
+            <>
+              <div className="huq-divider" aria-hidden="true"></div>
+              <section className="profile-expanded-content">
+                <div className="personal-report" aria-labelledby="personal-report-heading">
               <span className="eyebrow">Your HuQ report</span>
               <h2 id="personal-report-heading">A closer look at your results</h2>
               <p className="personal-report-intro">
@@ -353,7 +348,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
             </div>
 
             {/* Journey Spectrum */}
-            <div className="big-card">
+            <div className="profile-report-block">
               <h2>Your journey from Self-Care to Universal Care</h2>
               <p style={{ color: '#6b3a33', marginBottom: '16px' }}>
                 Overall HuQ score <b>{result.total}</b> out of 480. The marker indicates where your care currently rests on the Evolution of Care.
@@ -500,7 +495,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
             </div>
 
             {/* Assessment Summary Table */}
-            <div className="big-card" style={{ marginTop: '44px' }}>
+            <div className="profile-report-block profile-summary-block">
               <h2>Assessment summary</h2>
               <table className="sumtable" role="table">
                 <thead>
@@ -553,7 +548,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
             </div>
             <div className="chars">
               {topValues.slice(0, 2).map((v) => (
-                <div key={v.key} className="card">
+                <div key={v.key} className="profile-characteristic">
                   <h3>
                     {v.name} · {v.facet}
                   </h3>
@@ -583,9 +578,11 @@ export function ProfileView({ onGoPlan, onRetake }) {
             <p className="print-report-note">
               This report describes your responses at the time you completed the HuQ assessment. It is intended for personal reflection and is not a clinical diagnosis or a fixed label.
             </p>
-          </div>
-        </section>
-      )}
+              </section>
+            </>
+          )}
+        </div>
+      </div>
 
       <PrintReport result={result} name={demographics.name || (user && user.name) || ''} />
     </div>

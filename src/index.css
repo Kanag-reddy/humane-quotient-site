@@ -757,7 +757,7 @@ html.reveal-ready [data-reveal]:not(.is-visible){opacity:0;transform:translateY(
 .aspect-insight p{margin:4px 0;font-size:.88rem;line-height:1.45}
 .aspect-explanations{display:grid;gap:6px;margin:12px 0 0;padding:12px 0 0 18px;border-top:1px dashed var(--tan);color:var(--text-soft);font-size:.84rem;line-height:1.5}
 .aspect-explanations li{padding-left:2px}
-.print-report-note{margin:24px 0 0;padding-top:12px;border-top:1px solid var(--tan);color:var(--text-soft);font-size:.82rem}
+.print-report-note{margin:24px 0 0;padding-top:12px;border-top:1px solid var(--tan);color:var(--text-soft);font-size:.82rem;text-align:center}
 
 /* HuQ report pages: keep the current layout while carrying the refined glass-card treatment. */
 .profile-report-page .personal-report,
@@ -1317,8 +1317,7 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
   padding:clamp(24px,3vw,42px);
 }
 .profile-score b{font-size:clamp(3.6rem,7vw,5.6rem)}
-.profile-details-wrap{margin-top:clamp(24px,3vw,40px)}
-.profile-details-card{display:grid;gap:clamp(20px,3vw,32px)}
+.profile-details-card{display:grid;gap:clamp(20px,3vw,32px);margin-top:clamp(24px,3vw,40px);padding-top:clamp(24px,3vw,40px);border-top:1px solid var(--tan)}
 .profile-details-card .fl-keywrap{margin-top:0}
 @media (min-width:640px){
   .profile-report-page:not(.profile-locked) .fl-res{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
@@ -1332,4 +1331,79 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
   .profile-report-page .fl-card .fl-flower{width:min(100%,clamp(260px,72vw,330px))}
   .profile-report-page.profile-locked .fl-card.locked .fl-flower{width:min(100%,clamp(260px,72vw,330px))}
   .profile-report-page .fl-card .profile-score-panel{max-width:none}
+}
+
+.profile-results-card .profile-expanded-content{
+  margin-top:clamp(28px,4vw,48px);
+  padding-top:clamp(28px,4vw,48px);
+  border-top:1px solid var(--tan);
+}
+.profile-results-card .personal-report{
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.profile-results-card .report-grid{gap:clamp(18px,3vw,30px)}
+.profile-results-card .report-card{
+  padding:clamp(14px,2vw,20px) 0 0;
+  border:0;
+  border-top:1px solid var(--tan);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.profile-results-card .profile-report-block{
+  margin-top:clamp(36px,5vw,56px);
+  padding-top:clamp(28px,4vw,44px);
+  border-top:1px solid var(--tan);
+}
+.profile-results-card .profile-summary-block{margin-top:clamp(36px,5vw,48px)}
+.profile-results-card .vgrid{gap:0}
+.profile-results-card .vcard,
+.profile-results-card .vcard.top{
+  padding:clamp(18px,2.4vw,28px) clamp(10px,1.5vw,18px);
+  border:0;
+  border-bottom:1px solid var(--tan);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  transition:none;
+}
+.profile-results-card .vcard .badge{
+  position:static;
+  display:inline-block;
+  margin:0 0 12px;
+}
+.profile-results-card .vcard:hover{transform:none;box-shadow:none}
+.profile-results-card .score-narrative{
+  padding:14px 0;
+  border-radius:0;
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.profile-results-card .aspect-insight{
+  padding:12px 0;
+  border:0;
+  border-top:1px dashed var(--tan);
+  border-radius:0;
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.profile-results-card .chars{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,36px)}
+.profile-results-card .profile-characteristic{
+  padding-top:16px;
+  border-top:1px solid var(--tan);
+}
+.profile-results-card .print-report-note{text-align:center}
+@media (max-width:639px){
+  .profile-results-card .chars{grid-template-columns:minmax(0,1fr)}
 }
