@@ -149,7 +149,7 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
 
         <div className="wrap">
           <div>
-            <span className="eyebrow pill-eb">A self-reflection tool for eight humane values</span>
+            <span className="eyebrow pill-eb">A self-reflection tool for eight human values</span>
             <h1>
               <small>Test your</small><span translate="no">Humane<br /><span className="huq-q">Q</span>uotient</span>
             </h1>
