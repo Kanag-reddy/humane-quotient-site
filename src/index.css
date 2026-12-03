@@ -1294,6 +1294,7 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
 }
 
 .profile-report-page:not(.profile-locked) .pull{max-width:1800px}
+.profile-report-page:not(.profile-locked) .profile-results-wrap{margin-bottom:clamp(32px,5vw,56px)}
 .profile-report-page .fl-card{
   display:flex;
   flex-direction:column;
