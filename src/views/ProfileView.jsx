@@ -175,7 +175,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
               <p className="d">Your results are ready. Open the flower below to reveal them.</p>
             </div>
           ) : (
-            <div className="hx hx-res" style={{ display: 'block' }}>
+            <div className="hx hx-res">
               <span className="lvl" style={{ background: currentLevel.color, color: currentLevel.ink }}>
                 {currentLevel.name} is your priority
               </span>
@@ -225,15 +225,18 @@ export function ProfileView({ onGoPlan, onRetake }) {
                 <p>{huqAssessment[result.level]}</p>
               </div>
             )}
+          </div>
+        </div>
+      </div>
 
-            {revealed && (
-              <div className="legend fl-keywrap">
-                <FlowerKey result={result} />
-              </div>
-            )}
+      {revealed && (
+        <div className="wrap profile-details-wrap">
+          <div className="big-card profile-details-card">
+            <div className="legend fl-keywrap">
+              <FlowerKey result={result} />
+            </div>
 
-            {revealed && (
-              <div className="fl-details">
+            <div className="fl-details">
                 <div className="strong">
                   <span className="eyebrow">
                     Your strongest quotient{topValues.length > 1 ? 's' : ''}
@@ -286,11 +289,10 @@ export function ProfileView({ onGoPlan, onRetake }) {
                     </div>
                   );
                 })}
-              </div>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Extended Profile Content (Rendered upon reveal) */}
       {revealed && <div className="huq-divider" aria-hidden="true"></div>}
