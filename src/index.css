@@ -1341,7 +1341,7 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
 }
 .profile-report-page .profile-results-card.locked .fl-flower{transform:translateY(calc(-1 * clamp(36px,6vh,72px)))}
 .profile-report-page.profile-locked .fl-card.locked .fl-flower{width:min(100%,clamp(380px,68vh,620px))}
-.profile-report-page:not(.profile-locked) .fl-flower{width:min(100%,clamp(360px,58vh,600px))}
+.profile-report-page:not(.profile-locked) .fl-flower{width:min(100%,clamp(440px,72vh,720px))}
 .profile-metrics-heading{margin:clamp(22px,3vw,32px) 0 0;font-size:1.15rem}
 .profile-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:18px}
 .profile-metric{display:flex;min-width:0;flex-direction:column;align-items:center;gap:12px;text-align:center}
