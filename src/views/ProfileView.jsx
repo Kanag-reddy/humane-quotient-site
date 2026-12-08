@@ -53,6 +53,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
   const { user } = useAuth();
 
   const [revealed, setRevealed] = useState(false);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [budOpen, setBudOpen] = useState(false);
   const [bloomActive, setBloomActive] = useState(false);
   const animationTimersRef = useRef([]);
@@ -70,10 +71,33 @@ export function ProfileView({ onGoPlan, onRetake }) {
       setBudOpen(true);
       setBloomActive(false);
       setRevealed(true);
+      setDetailsExpanded(true);
     };
     window.addEventListener('beforeprint', revealReportForPrint);
     return () => window.removeEventListener('beforeprint', revealReportForPrint);
   }, []);
+
+  useEffect(() => {
+    if (!revealed) return undefined;
+
+    const metrics = document.querySelectorAll('.profile-metric');
+    if (!('IntersectionObserver' in window)) {
+      metrics.forEach((metric) => metric.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.35 });
+
+    metrics.forEach((metric) => observer.observe(metric));
+    return () => observer.disconnect();
+  }, [revealed, result]);
 
   const clearAnimationTimers = () => {
     animationTimersRef.current.forEach(clearTimeout);
@@ -210,7 +234,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
                 </button>
               ) : (
                 <div className="fl-stack">
-                  <FlowerSVG result={result} onReplay={handleReplayBloom} isBlooming={bloomActive} />
+                  <FlowerSVG result={result} onReplay={handleReplayBloom} isBlooming={bloomActive} large />
                 </div>
               )}
             </div>
@@ -248,52 +272,85 @@ export function ProfileView({ onGoPlan, onRetake }) {
                   </p>
                 </div>
 
-                <h3 style={{ margin: '26px 0 8px' }}>Your quotients, ranked</h3>
-                {sortedValues.map((v) => {
-                  const valDef = values.find((x) => x.key === v.key);
-                  const valLvl = levels[v.level];
-                  const barWidth = Math.max(0, Math.min(100, ((v.score - 12) / 48) * 100));
+                <h3 className="profile-metrics-heading">Your values</h3>
+                <div className="profile-metrics">
+                  {sortedValues.map((v) => {
+                    const valDef = values.find((x) => x.key === v.key);
+                    const quotient = Math.max(0, Math.min(10, v.quotient));
+                    const circumference = 2 * Math.PI * 42;
+                    const progressOffset = circumference * (1 - quotient / 10);
+                    const displayQuotient = (Math.round(quotient * 10) / 10).toFixed(1);
 
-                  return (
-                    <div
-                      key={v.key}
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '130px 1fr 46px',
-                        gap: '10px',
-                        alignItems: 'center',
-                        margin: '7px 0',
-                        fontSize: '.92rem'
-                      }}
-                    >
-                      <span>
-                        <b>{valDef.name}</b>
-                      </span>
-                      <span style={{ height: '9px', background: 'var(--sand)', borderRadius: '9px', overflow: 'hidden' }}>
-                        <i
-                          style={{
-                            display: 'block',
-                            height: '100%',
-                            width: `${barWidth}%`,
-                            background: valLvl.color,
-                            borderRadius: '9px'
-                          }}
-                        />
-                      </span>
-                      <span style={{ textAlign: 'right', color: 'var(--bronze)', fontWeight: 600 }}>
-                        {(Math.round(v.quotient * 10) / 10).toFixed(1)}
-                      </span>
-                    </div>
-                  );
-                })}
+                    return (
+                      <div
+                        key={v.key}
+                        className="profile-metric"
+                        style={{
+                          '--progress-offset': `${progressOffset}px`,
+                          '--level-accent': levels[v.level].color
+                        }}
+                        role="img"
+                        aria-label={`${valDef.name}: ${displayQuotient} out of 10`}
+                      >
+                        <div className="profile-metric-gauge" aria-hidden="true">
+                          <svg viewBox="0 0 100 100">
+                            <circle className="profile-metric-track" cx="50" cy="50" r="42" />
+                            <circle className="profile-metric-progress" cx="50" cy="50" r="42" />
+                          </svg>
+                          <span className="profile-metric-icon">
+                            <ValueIcon name={v.key} size={34} />
+                          </span>
+                          <b className="profile-metric-score">{displayQuotient}</b>
+                        </div>
+                        <b className="profile-metric-name">{valDef.name}</b>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
 
           {revealed && (
+            <section className="profile-strength">
+              <span className="eyebrow">Characteristics of humaneness</span>
+              <h2>What your strength looks like</h2>
+              <div className="chars">
+                {topValues.slice(0, 2).map((v) => (
+                  <article key={v.key} className="profile-characteristic">
+                    <h3>{v.name} · {v.facet}</h3>
+                    <ul>
+                      {v.traits.map((trait, index) => (
+                        <li key={index}>{trait}</li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {revealed && (
+            <div className="profile-report-controls">
+              <button className="btn ghost" onClick={() => window.print()}>
+                <DownloadIcon size={16} /> Download / Save as PDF
+              </button>
+              <button
+                className="btn primary"
+                type="button"
+                aria-expanded={detailsExpanded}
+                aria-controls={detailsExpanded ? 'profile-expanded-content' : undefined}
+                onClick={() => setDetailsExpanded((expanded) => !expanded)}
+              >
+                {detailsExpanded ? 'View less ↑' : 'View more ↓'}
+              </button>
+            </div>
+          )}
+
+          {revealed && detailsExpanded && (
             <>
               <div className="huq-divider" aria-hidden="true"></div>
-              <section className="profile-expanded-content">
+              <section className="profile-expanded-content" id="profile-expanded-content">
                 <div className="personal-report" aria-labelledby="personal-report-heading">
               <span className="eyebrow">Your HuQ report</span>
               <h2 id="personal-report-heading">A closer look at your results</h2>
@@ -541,34 +598,10 @@ export function ProfileView({ onGoPlan, onRetake }) {
               </table>
             </div>
 
-            {/* Characteristics */}
-            <div style={{ marginTop: '56px' }}>
-              <span className="eyebrow">Characteristics of humaneness</span>
-              <h2>What your strength looks like</h2>
-            </div>
-            <div className="chars">
-              {topValues.slice(0, 2).map((v) => (
-                <div key={v.key} className="profile-characteristic">
-                  <h3>
-                    {v.name} · {v.facet}
-                  </h3>
-                  <ul>
-                    {v.traits.map((t, idx) => (
-                      <li key={idx}>{t}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
             {/* Action Row */}
             <div className="cta-row" style={{ marginTop: '40px' }}>
               <button className="btn primary" onClick={onGoPlan}>
                 See my action plan →
-              </button>
-
-              <button className="btn ghost" onClick={() => window.print()}>
-                <DownloadIcon size={16} /> Print / Save as PDF
               </button>
 
               <button className="btn ghost" onClick={onRetake}>

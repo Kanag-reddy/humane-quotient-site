@@ -215,7 +215,7 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
               data-parallax
               src="/img/huq-flower-520.webp"
               srcSet="/img/huq-flower-520.webp 520w, /img/huq-flower-760.webp 760w, /img/huq-flower.webp 1000w"
-              sizes="(max-width:639px) 78vw, (max-width:1023px) 56vw, 503px"
+              sizes="(max-width:639px) 80vw, (max-width:1023px) 64vw, 640px"
               width="1000"
               height="1000"
               fetchpriority="high"
@@ -367,7 +367,6 @@ export function HomeView({ onStartTest, onOpenAbout, siteSettings, settingsError
       <section id="explore" className="huq-no-divider" aria-labelledby="explore-heading">
         <div className="wrap">
           <div data-reveal style={{ maxWidth: '760px', '--reveal-delay': '0ms' }}>
-            <span className="eyebrow">Explore</span>
             <h2 id="explore-heading">Explore the eight values</h2>
           </div>
 

@@ -27,7 +27,7 @@ export function BudSVG({ isOpen = false }) {
   return (
     <svg
       className={`bud ${isOpen ? 'open' : ''}`}
-      viewBox="-335 -335 670 670"
+      viewBox="-290 -290 580 580"
       aria-hidden="true"
       focusable="false"
     >
