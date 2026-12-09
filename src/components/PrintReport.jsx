@@ -135,7 +135,6 @@ export function PrintReport({ result, name }) {
   const grow = facts.growKey ? byKey(facts.growKey) : null;
   const growText = grow ? grow.name : 'Any value I choose';
   const planValue = grow || strongest[0] || values[0];
-  const isQuick = result.version === 'quick';
 
   const pages = (
     <div className="print-report" aria-hidden="true" ref={rootRef}>
@@ -156,9 +155,8 @@ export function PrintReport({ result, name }) {
                 <small>out of 10</small>
               </div>
               <div className="pr-box">
-                <span className="pr-lab">My total</span>
-                <b className="pr-big">{result.total}</b>
-                <small>out of 480</small>
+                <span className="pr-lab">My care level</span>
+                <b className="pr-fill">{levels[result.level].name}</b>
               </div>
             </div>
             <p className="pr-lab pr-lab-red">My care level · tick one</p>
@@ -167,7 +165,7 @@ export function PrintReport({ result, name }) {
                 <div key={lv.name} className={`pr-lvl${i === result.level ? ' on' : ''}`}>
                   <div className={`pr-chip c${i}`}>{LEVEL_TAGS[i]}</div>
                   <div className="pr-lvl-text">
-                    <p><b>{levels[i].name}</b> <small>{`HuQ ${lv.total}`}</small></p>
+                    <p><b>{levels[i].name}</b></p>
                     <p>{lv.who}</p>
                   </div>
                   <div className="pr-lvl-tick"><Tick on={i === result.level} /></div>
@@ -187,13 +185,13 @@ export function PrintReport({ result, name }) {
           </div>
         </div>
 
-        <SectionTitle title="Humane Values" note={isQuick ? 'Quick preview: each value scaled to 60.' : 'Each value: 12 answers, scored 1 to 5.'} />
+        <SectionTitle title="Humane Values" note="Each value's quotient and care level." />
         <table className="pr-table pr-values">
           <thead>
             <tr>
               <th aria-label="Icon" />
               <th className="l">Value</th>
-              <th>Score<small>out of 60</small></th>
+              <th>Quotient<small>out of 10</small></th>
               {simple.levels.map((lv, i) => (
                 <th key={lv.name} className={`lv c${i}`}>{levels[i].name}<small>{lv.range}</small></th>
               ))}
@@ -206,7 +204,7 @@ export function PrintReport({ result, name }) {
                 <tr key={v.key}>
                   <td className="ic"><Icon k={v.key} /></td>
                   <td className="l"><b>{def.name}</b><small>{simple.values[v.key].meaning}</small></td>
-                  <td className="sc"><b>{v.score}</b> <small>/ 60</small></td>
+                  <td className="sc"><b>{f1(v.quotient)}</b> <small>/ 10</small></td>
                   {[0, 1, 2].map((k) => <td key={k} className="tk"><Tick on={v.level === k} /></td>)}
                 </tr>
               );
@@ -214,10 +212,10 @@ export function PrintReport({ result, name }) {
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={2} className="l"><b>My HuQ total</b></td>
-              <td className="sc"><b>{result.total}</b> <small>/ 480</small></td>
+              <td colSpan={2} className="l"><b>My Humane Quotient</b></td>
+              <td className="sc"><b>{f1(result.huq)}</b> <small>/ 10</small></td>
               <td colSpan={3} className="formula">
-                <span>Total ÷ 48 = my score out of 10</span> <b>{`= ${f1(result.huq)}`}</b>
+                <span>Care level</span> <b>{levels[result.level].name}</b>
               </td>
             </tr>
           </tfoot>

@@ -137,7 +137,6 @@ export function UserHistoryView({ onSelectSubmission, onRetake }) {
                         <span>/ 10</span>
                       </div>
                       <div className="history-sub-stats">
-                        <div>Total: <b>{sc.total} / 480</b></div>
                         <div>ID: <code>{sub.submissionId}</code></div>
                       </div>
                     </div>

@@ -2,25 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { useTest } from '../context/TestContext';
 import { useAuth } from '../context/AuthContext';
-import { values, quickQuestions, levels, VALUE_MIN, VALUE_MAX, TOTAL_MIN, TOTAL_MAX, huqAssessment } from '../data/huqData';
+import { values, quickQuestions, levels, huqAssessment } from '../data/huqData';
 import { FlowerSVG, FlowerKey } from '../components/FlowerSVG';
 import { PrintReport } from '../components/PrintReport';
 import { BudSVG } from '../components/BudSVG';
 import { PetalsBackground } from '../components/PetalsBackground';
 import { ValueIcon, DownloadIcon } from '../components/Icons';
-
-const responseLabels = ['Almost Never', 'Rarely', 'Sometimes', 'Often', 'Almost Always'];
-
-function describeResponseAverage(total, questionCount) {
-  const average = total / questionCount;
-  const lowerMark = Math.floor(average);
-  const upperMark = Math.ceil(average);
-  const interpretation = lowerMark === upperMark
-    ? `closest to “${responseLabels[lowerMark - 1]}”`
-    : `between “${responseLabels[lowerMark - 1]}” and “${responseLabels[upperMark - 1]}”`;
-
-  return `${average.toFixed(1)} out of 5, ${interpretation}`;
-}
 
 /* Keep each name its own text node so the page translator can translate it. */
 function joinNodes(items, separator) {
@@ -172,7 +159,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
     .filter((score) => score.definition);
   const sortedValues = [...scoredValues].sort((a, b) => b.score - a.score);
   const lowestScore = Math.min(...scoredValues.map((value) => value.score));
-  const highestScore = Math.max(...scoredValues.map((value) => value.score));
   const growthValues = scoredValues.filter((value) => value.score === lowestScore);
   const levelCounts = levels.map((level, index) => ({
     ...level,
@@ -180,8 +166,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
   }));
   const currentLevelCount = levelCounts[result.level]?.count || 0;
   const formatValueNames = (items) => joinNodes(items.map((item) => item.definition.name), ', ');
-
-  const totalPct = Math.max(0, Math.min(100, ((result.total - TOTAL_MIN) / (TOTAL_MAX - TOTAL_MIN)) * 100));
 
   const displayName = demographics.name || (user && user.name) || 'Your';
 
@@ -335,6 +319,9 @@ export function ProfileView({ onGoPlan, onRetake }) {
               <button className="btn ghost" onClick={() => window.print()}>
                 <DownloadIcon size={16} /> Download / Save as PDF
               </button>
+              <button className="btn primary" type="button" onClick={onGoPlan}>
+                See my action plan →
+              </button>
               <button
                 className="btn primary"
                 type="button"
@@ -349,7 +336,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
 
           {revealed && detailsExpanded && (
             <>
-              <div className="huq-divider" aria-hidden="true"></div>
               <section className="profile-expanded-content" id="profile-expanded-content">
                 <div className="personal-report" aria-labelledby="personal-report-heading">
               <span className="eyebrow">Your HuQ report</span>
@@ -362,10 +348,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
                   <span className="report-label">Your overall picture</span>
                   <h3>{currentLevel.name}</h3>
                   <p>
-                    Your HuQ is {(Math.round(result.huq * 10) / 10).toFixed(1)}/10 ({result.total}/480). {currentLevelCount} of your eight value scores {currentLevelCount === 1 ? 'is' : 'are'} in this care band.
-                  </p>
-                  <p>
-                    Across the eight values, your scores range from {lowestScore} to {highestScore} out of 60.
+                    Your HuQ is {(Math.round(result.huq * 10) / 10).toFixed(1)}/10. {currentLevelCount} of your eight values {currentLevelCount === 1 ? 'is' : 'are'} in this care band.
                   </p>
                 </article>
 
@@ -387,14 +370,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
                   </p>
                 </article>
 
-                <article className="report-card">
-                  <span className="report-label">Your eight-value spread</span>
-                  <h3>{highestScore - lowestScore === 1 ? '1 point between highest and lowest' : `${highestScore - lowestScore} points between highest and lowest`}</h3>
-                  <p>
-                    <span>Highest:</span> {formatValueNames(scoredValues.filter((value) => value.score === highestScore))}. <span>Lowest:</span> {formatValueNames(growthValues)}.{' '}
-                    <span>{isQuick ? 'Compare each value’s two reflection areas below to see where those scores came from.' : 'Compare each value’s four reflection areas below to see where those scores came from.'}</span>
-                  </p>
-                </article>
               </div>
               <p className="report-level-summary">
                 <span>Across your eight quotients:</span>{' '}
@@ -404,32 +379,12 @@ export function ProfileView({ onGoPlan, onRetake }) {
               </p>
             </div>
 
-            {/* Journey Spectrum */}
-            <div className="profile-report-block">
-              <h2>Your journey from Self-Care to Universal Care</h2>
-              <p style={{ color: '#6b3a33', marginBottom: '16px' }}>
-                Overall HuQ score <b>{result.total}</b> out of 480. The marker indicates where your care currently rests on the Evolution of Care.
-              </p>
-
-              <div className="spectrum" role="img" aria-label={`HuQ Total ${result.total}: Between Self-Care, Socio-Care, and Universal Care`}>
-                <div className="zones">
-                  <span className="z z1" style={{ width: '34.4%' }}>Self-Care</span>
-                  <span className="z z2" style={{ width: '33.3%' }}>Socio-Care</span>
-                  <span className="z z3" style={{ width: '32.3%' }}>Universal Care</span>
-                </div>
-                <div className="mk go" style={{ '--pct': `${totalPct}%`, left: `${totalPct}%` }}>
-                  <b>{result.total}</b>
-                  <i />
-                </div>
-              </div>
-            </div>
-
             {/* Quotient Cards */}
             <div style={{ marginTop: '56px' }}>
               <span className="eyebrow">Quotient by quotient</span>
               <h2>Where you stand on each value</h2>
               <p style={{ maxWidth: '62ch' }}>
-                Each quotient is scored out of 60 and shown out of 10. Scores of 12–28 reflect <b>Self-Care</b>, 29–44 <b>Socio-Care</b>, and 45–60 <b>Universal Care</b>.
+                Each value shows its HuQ quotient out of 10 and the care level reflected in your answers.
               </p>
             </div>
 
@@ -438,7 +393,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
                 const def = v.definition;
                 const isTop = strongestKeys.includes(v.key);
                 const l = levels[v.level];
-                const cardPct = Math.max(0, Math.min(100, ((v.score - VALUE_MIN) / (VALUE_MAX - VALUE_MIN)) * 100));
                 const aspectScores = isQuick
                   ? Array.from(new Set(
                       quickQuestions.filter((question) => question.value === v.key).map((question) => question.aspect)
@@ -476,7 +430,7 @@ export function ProfileView({ onGoPlan, onRetake }) {
                       </h3>
                       <div className="num">
                         <b>{(Math.round(v.quotient * 10) / 10).toFixed(1)}</b>
-                        <span>{v.score}/60</span>
+                        <span>/10</span>
                       </div>
                     </header>
 
@@ -484,24 +438,12 @@ export function ProfileView({ onGoPlan, onRetake }) {
                       {l.name}
                     </span>
 
-                    <div className="spectrum sm">
-                      <div className="zones">
-                        <span className="z z1" style={{ width: '34.4%' }} />
-                        <span className="z z2" style={{ width: '33.3%' }} />
-                        <span className="z z3" style={{ width: '32.3%' }} />
-                      </div>
-                      <div className="mk go" style={{ '--pct': `${cardPct}%`, left: `${cardPct}%` }}>
-                        <b>{v.score}</b>
-                        <i />
-                      </div>
-                    </div>
-
                     <p className="as">{def.assess[v.level]}</p>
 
                     <div className="score-narrative">
                       <h4>What this score means</h4>
                       <p>
-                        {describeScoreBand(v.score)} Across {isQuick ? '4' : '12'} {def.name.toLowerCase()} statements, your average response was {describeResponseAverage(isQuick ? (v.raw || 0) : v.score, isQuick ? 4 : 12)}. HuQ describes this score band as {l.name}; this is a summary of your answers, not a comparison with other people.
+                        {describeScoreBand(v.score)} HuQ describes this score band as {l.name}; this is a summary of your answers, not a comparison with other people.
                       </p>
                       <p>
                         <b>{`${def.name} through ${def.facet.toLowerCase()}:`}</b> {def.facetText}
@@ -512,37 +454,20 @@ export function ProfileView({ onGoPlan, onRetake }) {
                     </div>
 
                     <div className="aspect-insight">
-                      {highestAspect === lowestAspect ? (
+                      <p>
+                        <b>Most present in your answers:</b> {joinNodes(leadingAspects.map((aspect) => aspect.name), ', ')}.
+                      </p>
+                      {highestAspect !== lowestAspect && (
                         <p>
-                          <b>Your reflection areas are even:</b> {`all ${aspectScores.length} areas are rated ${highestAspect}/${isQuick ? '10' : '15'} in this value.`}
+                          <b>Worth exploring:</b> {joinNodes(exploringAspects.map((aspect) => aspect.name), ', ')}.
                         </p>
-                      ) : (
-                        <>
-                          <p>
-                            <b>Most present in your answers:</b> {joinNodes(leadingAspects.map((aspect) => aspect.name), ', ')} ({highestAspect}/{isQuick ? '10' : '15'}).
-                          </p>
-                          <p>
-                            <b>Worth exploring:</b> {joinNodes(exploringAspects.map((aspect) => aspect.name), ', ')} ({lowestAspect}/{isQuick ? '10' : '15'}).
-                          </p>
-                        </>
                       )}
                     </div>
 
-                    <div className="mini">
-                      {aspectScores.map((aspect, k) => (
-                        <div key={k}>
-                          <span>{aspect.name}</span>
-                          <span className="t">
-                            <i style={{ width: `${(aspect.score / (isQuick ? 10 : 15)) * 100}%` }} />
-                          </span>
-                          <em>{aspect.score}/{isQuick ? '10' : '15'}</em>
-                        </div>
-                      ))}
-                    </div>
                     <ul className="aspect-explanations">
                       {aspectScores.map((aspect) => (
                         <li key={aspect.name}>
-                          <b>{aspect.name}:</b> {`${aspect.score}/${isQuick ? '10' : '15'} across ${isQuick ? 2 : 3} statements; average response ${describeResponseAverage(aspect.score, isQuick ? 2 : 3)}. ${describeAspectBand(aspect.score)}.`}
+                          <b>{aspect.name}:</b> {describeAspectBand(aspect.score)}.
                         </li>
                       ))}
                     </ul>
@@ -558,7 +483,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
                 <thead>
                   <tr>
                     <th>Core humane value</th>
-                    <th>Score</th>
                     <th>Quotient</th>
                     <th>Care level</th>
                   </tr>
@@ -569,7 +493,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
                       <td>
                         <b>{values[i].name}</b> <span style={{ color: 'var(--bronze)' }}>({values[i].code})</span>
                       </td>
-                      <td data-label="Score">{v.score}/60</td>
                       <td data-label="Quotient">{(Math.round(v.quotient * 10) / 10).toFixed(1)}/10</td>
                       <td data-label="Care level">
                         <span className="chip" style={{ background: levels[v.level].color, color: levels[v.level].ink }}>
@@ -581,9 +504,6 @@ export function ProfileView({ onGoPlan, onRetake }) {
                   <tr style={{ background: 'rgba(224,172,39,0.1)' }}>
                     <td>
                       <b>Humane Quotient (HuQ)</b>
-                    </td>
-                    <td data-label="Score">
-                      <b>{result.total}/480</b>
                     </td>
                     <td data-label="Quotient">
                       <b>{(Math.round(result.huq * 10) / 10).toFixed(1)}/10</b>

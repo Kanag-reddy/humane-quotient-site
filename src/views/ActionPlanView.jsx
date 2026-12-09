@@ -117,7 +117,6 @@ export function ActionPlanView({ onBackProfile, onRetake }) {
         </div>
       </div>
 
-      <div className="huq-divider" aria-hidden="true"></div>
       <section style={{ paddingTop: '44px' }}>
         <div className="wrap">
           <div>

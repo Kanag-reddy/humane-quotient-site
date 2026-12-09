@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { values, levels } from '../data/huqData';
-import { simple } from '../data/huqSimple';
 import { ValueIcon } from './Icons';
 
 /* The HuQ flower, drawn like the HuQ logo: one petal per value, all the same size.
@@ -41,7 +40,7 @@ export function flowerFacts(result) {
 
 /* shrink any label that would run past the edge of the picture or into its neighbour (long words, other scripts) */
 function fitLabels(svg) {
-  svg.querySelectorAll('text.fl-nm, text.fl-sc').forEach((t) => {
+  svg.querySelectorAll('text.fl-nm').forEach((t) => {
     if (!t.dataset.fs) t.dataset.fs = t.getAttribute('font-size') || '22';
     t.setAttribute('font-size', t.dataset.fs);
     const x = Math.abs(Number(t.getAttribute('x')) || 0);
@@ -78,7 +77,6 @@ export function FlowerSVG({ result, onReplay, isBlooming = true, animated = true
   const cls = (name) => (animated ? name : undefined);
   const delay = (t) => (animated ? { animationDelay: `${t.toFixed(2)}s` } : undefined);
   const nameSize = large ? 26 : 22;
-  const scoreSize = large ? 20.5 : 17.5;
 
   return (
     <svg
@@ -86,7 +84,7 @@ export function FlowerSVG({ result, onReplay, isBlooming = true, animated = true
       className={animated ? `bloom ${isBlooming ? 'go' : ''}` : 'rp-bloom'}
       viewBox={VIEWBOX}
       role="img"
-      aria-label={`Your HuQ flower: one petal for each of the eight values, all the same size. The colour of the inner petal shows your level for that value. Your overall HuQ is ${f1(result.huq)} out of 10.`}
+      aria-label={`Your HuQ flower: one petal for each of the eight values, all the same size. The colour of the inner petal shows the care level for that value. Your overall HuQ is ${f1(result.huq)} out of 10.`}
       onClick={onReplay}
       style={{ cursor: onReplay ? 'pointer' : 'default' }}
     >
@@ -145,7 +143,6 @@ export function FlowerSVG({ result, onReplay, isBlooming = true, animated = true
         const [nx, ny] = polar(FL.BR, i);
         const up = i === 0 || i === 1 || i === 7;
         const yName = up ? ny - FL.BAD - 34 : ny + FL.BAD + 24;
-        const yScore = up ? ny - FL.BAD - 12 : ny + FL.BAD + 46;
         return (
           <g key={`label-${v.key}`} className={cls('bl')} style={delay(1.2 + i * 0.06)}>
             <text
@@ -160,19 +157,6 @@ export function FlowerSVG({ result, onReplay, isBlooming = true, animated = true
               fill="#470500"
             >
               {def ? def.name : v.name}
-            </text>
-            <text
-              x={nx.toFixed(1)}
-              y={yScore.toFixed(1)}
-              textAnchor="middle"
-              className="fl-sc"
-              fontFamily="Jost, Arial, sans-serif"
-              fontWeight="600"
-              fontSize={scoreSize}
-              fill="#8A6528"
-            >
-              <tspan>{`${v.score} / 60 · `}</tspan>
-              <tspan fontWeight="500" fill="#A8450F">{LEVEL_TAGS[v.level]}</tspan>
             </text>
           </g>
         );
@@ -197,15 +181,14 @@ export function FlowerKey({ result, showLevels = true, compact = false }) {
   return (
     <div className={`fl-key${compact ? ' compact' : ''}`}>
       <p className="fl-how">
-        <b>How to read this flower.</b> Like the HuQ logo, it has one petal for each value, all the same size. The colour of the inner petal shows my level for that value (I, WE or ALL). Next to each icon is my score out of 60. The centre shows my overall HuQ out of 10.
+        <b>How to read this flower.</b> Like the HuQ logo, it has one petal for each value, all the same size. The colour of the inner petal shows that value's care level. The centre shows my overall HuQ out of 10.
       </p>
       <ul aria-label="Key to the flower">
-        {showLevels && levels.map((level, i) => (
+        {showLevels && levels.map((level) => (
           <li key={level.key}>
-            <i className="sw" style={{ background: level.color, color: level.ink }}>{LEVEL_TAGS[i]}</i>
+            <i className="sw" style={{ background: level.color }} aria-hidden="true" />
             <span>
               <b>{level.name}</b>
-              <small>{simple.levels[i].range}</small>
             </span>
           </li>
         ))}

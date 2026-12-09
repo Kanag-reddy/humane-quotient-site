@@ -350,13 +350,13 @@ export function AdminView() {
                   <div key={q.key} className="admin-quotient-bar-item">
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                       <b>{q.name} ({q.code})</b>
-                      <span>{q.averageQuotient} / 10 ({q.averageScore}/60)</span>
+                      <span>{q.averageQuotient} / 10</span>
                     </div>
                     <div className="bar" style={{ height: '8px', background: 'var(--sand)', borderRadius: '4px', overflow: 'hidden' }}>
                       <div
                         style={{
                           height: '100%',
-                          width: `${(q.averageScore / 60) * 100}%`,
+                          width: `${(q.averageQuotient / 10) * 100}%`,
                           background: 'var(--crimson)',
                           borderRadius: '4px'
                         }}
@@ -558,7 +558,7 @@ export function AdminView() {
                                   {sub.email} · {sub.demographics?.organization || 'Organization not provided'}
                                 </div>
                                 <div style={{ fontSize: '0.9rem', marginTop: '2px' }}>
-                                  ID: <code>{sub.submissionId}</code> · HuQ: <b>{(Math.round((sc.huq || 0) * 10) / 10).toFixed(1)}/10</b> ({sc.total}/480) · Care Level: <b>{levels[sc.level]?.name || 'N/A'}</b>
+                                  ID: <code>{sub.submissionId}</code> · HuQ: <b>{(Math.round((sc.huq || 0) * 10) / 10).toFixed(1)}/10</b> · Care Level: <b>{levels[sc.level]?.name || 'N/A'}</b>
                                 </div>
                               </div>
                               <button
@@ -598,7 +598,6 @@ export function AdminView() {
                                     <div key={v.key} className="admin-val-pill">
                                       <span>{v.name}:</span>
                                       <b>{(Math.round(v.quotient * 10) / 10).toFixed(1)}/10</b>
-                                      <small>({v.score}/60)</small>
                                     </div>
                                   ))}
                                 </div>
@@ -878,15 +877,7 @@ export function AdminView() {
                       <div key={value.key} className="admin-val-pill">
                         <span>{value.name}</span>
                         <b>{Number(value.quotient || 0).toFixed(1)}/10</b>
-                        <small>{value.score}/60 · {levels[value.level]?.name || 'N/A'}</small>
-                        {value.aspects?.length > 0 && (
-                          <small>
-                            {value.aspects.map((score, index) => {
-                              const aspectName = values.find((definition) => definition.key === value.key)?.aspects?.[index]?.name;
-                              return `${aspectName || `Aspect ${index + 1}`}: ${score}/15`;
-                            }).join(' · ')}
-                          </small>
-                        )}
+                        <small>{levels[value.level]?.name || 'N/A'}</small>
                       </div>
                     ))}
                   </div>

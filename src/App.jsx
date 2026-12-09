@@ -162,7 +162,7 @@ function AppContent() {
       <Navbar currentRoute={currentRoute} setCurrentRoute={navigateTo} siteSettings={siteSettings} />
 
       <main id="app" tabIndex={-1}>
-        <div className={`route-view ${transitionState}${displayRoute === 'home' ? ' huq-sections' : ''}`} aria-live={transitionState === 'enter' ? 'polite' : undefined}>
+        <div className={`route-view ${transitionState}`} aria-live={transitionState === 'enter' ? 'polite' : undefined}>
         <Suspense fallback={<div className="route-loading" role="status">Loading page…</div>}>
         {displayRoute === 'home' && (
           <HomeView

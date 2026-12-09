@@ -187,14 +187,14 @@ const rows = [
   ['Compare each value’s four reflection areas below to see where those scores came from.', 'Compara abajo las cuatro áreas de reflexión de cada valor para ver de dónde vienen esas puntuaciones.', 'ये स्कोर कहाँ से आए, यह देखने के लिए नीचे हर मूल्य के चार आत्मचिंतन क्षेत्रों की तुलना करें।', 'ఈ స్కోర్లు ఎక్కడి నుంచి వచ్చాయో చూడటానికి కింద ప్రతి విలువలోని నాలుగు ఆత్మపరిశీలన అంశాలను పోల్చండి.', 'இந்த மதிப்பெண்கள் எங்கிருந்து வந்தன என்பதைப் பார்க்க, கீழே ஒவ்வொரு விழுமியத்தின் நான்கு சிந்தனைப் பகுதிகளையும் ஒப்பிடுங்கள்.', 'ಈ ಅಂಕಗಳು ಎಲ್ಲಿಂದ ಬಂದವು ಎಂದು ತಿಳಿಯಲು ಕೆಳಗೆ ಪ್ರತಿ ಮೌಲ್ಯದ ನಾಲ್ಕು ಆತ್ಮಾವಲೋಕನ ಕ್ಷೇತ್ರಗಳನ್ನು ಹೋಲಿಸಿ.', 'ഈ സ്കോറുകൾ എവിടെനിന്ന് വന്നു എന്നറിയാൻ താഴെ ഓരോ മൂല്യത്തിന്റെയും നാല് ആത്മപരിശോധന മേഖലകൾ താരതമ്യം ചെയ്യുക.', 'এই স্কোরগুলো কোথা থেকে এল দেখতে নিচে প্রতিটি মূল্যবোধের চারটি আত্মচিন্তার ক্ষেত্র তুলনা করুন।'],
   ['Compare each value’s two reflection areas below to see where those scores came from.', 'Compara abajo las dos áreas de reflexión de cada valor para ver de dónde vienen esas puntuaciones.', 'ये स्कोर कहाँ से आए, यह देखने के लिए नीचे हर मूल्य के दो आत्मचिंतन क्षेत्रों की तुलना करें।', 'ఈ స్కోర్లు ఎక్కడి నుంచి వచ్చాయో చూడటానికి కింద ప్రతి విలువలోని రెండు ఆత్మపరిశీలన అంశాలను పోల్చండి.', 'இந்த மதிப்பெண்கள் எங்கிருந்து வந்தன என்பதைப் பார்க்க, கீழே ஒவ்வொரு விழுமியத்தின் இரண்டு சிந்தனைப் பகுதிகளையும் ஒப்பிடுங்கள்.', 'ಈ ಅಂಕಗಳು ಎಲ್ಲಿಂದ ಬಂದವು ಎಂದು ತಿಳಿಯಲು ಕೆಳಗೆ ಪ್ರತಿ ಮೌಲ್ಯದ ಎರಡು ಆತ್ಮಾವಲೋಕನ ಕ್ಷೇತ್ರಗಳನ್ನು ಹೋಲಿಸಿ.', 'ഈ സ്കോറുകൾ എവിടെനിന്ന് വന്നു എന്നറിയാൻ താഴെ ഓരോ മൂല്യത്തിന്റെയും രണ്ട് ആത്മപരിശോധന മേഖലകൾ താരതമ്യം ചെയ്യുക.', 'এই স্কোরগুলো কোথা থেকে এল দেখতে নিচে প্রতিটি মূল্যবোধের দুটি আত্মচিন্তার ক্ষেত্র তুলনা করুন।'],
   ['Across your eight quotients:', 'En tus ocho cocientes:', 'आपकी आठों लब्धियों में:', 'మీ ఎనిమిది కోటియంట్లలో:', 'உங்கள் எட்டு விகிதங்களில்:', 'ನಿಮ್ಮ ಎಂಟು ಕೊಟಿಯಂಟ್‌ಗಳಲ್ಲಿ:', 'നിങ്ങളുടെ എട്ട് ക്വോഷ്യന്റുകളിൽ:', 'আপনার আটটি কোটিয়েন্টে:'],
-  ['Each quotient is scored out of 60 and shown out of 10. Scores of 12–28 reflect <b>Self-Care</b>, 29–44 <b>Socio-Care</b>, and 45–60 <b>Universal Care</b>.',
-    'Cada cociente se puntúa sobre 60 y se muestra sobre 10. Las puntuaciones de 12–28 reflejan <b>Autocuidado</b>, 29–44 <b>Cuidado social</b> y 45–60 <b>Cuidado universal</b>.',
-    'हर लब्धि 60 में से आँकी जाती है और 10 में से दिखाई जाती है। 12–28 के स्कोर <b>स्व-देखभाल</b>, 29–44 <b>सामाजिक देखभाल</b> और 45–60 <b>सार्वभौमिक देखभाल</b> दर्शाते हैं।',
-    'ప్రతి కోటియంట్‌కు 60కి స్కోరు ఇచ్చి 10కి చూపిస్తారు. 12–28 స్కోర్లు <b>స్వీయ-సంరక్షణ</b>ను, 29–44 <b>సామాజిక సంరక్షణ</b>ను, 45–60 <b>సార్వత్రిక సంరక్షణ</b>ను సూచిస్తాయి.',
-    'ஒவ்வொரு விகிதமும் 60-க்கு மதிப்பிடப்பட்டு 10-க்குக் காட்டப்படுகிறது. 12–28 மதிப்பெண்கள் <b>சுயக் கவனிப்பு</b>, 29–44 <b>சமூகக் கவனிப்பு</b>, 45–60 <b>உலகளாவிய கவனிப்பு</b> ஆகியவற்றைக் குறிக்கின்றன.',
-    'ಪ್ರತಿ ಕೊಟಿಯಂಟ್‌ಗೆ 60ರಲ್ಲಿ ಅಂಕ ನೀಡಿ 10ರಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ. 12–28 ಅಂಕಗಳು <b>ಸ್ವಯಂ ಕಾಳಜಿ</b>, 29–44 <b>ಸಾಮಾಜಿಕ ಕಾಳಜಿ</b> ಮತ್ತು 45–60 <b>ಸಾರ್ವತ್ರಿಕ ಕಾಳಜಿ</b>ಯನ್ನು ಸೂಚಿಸುತ್ತವೆ.',
-    'ഓരോ ക്വോഷ്യന്റിനും 60-ൽ സ്കോർ നൽകി 10-ൽ കാണിക്കുന്നു. 12–28 സ്കോറുകൾ <b>സ്വയം പരിചരണം</b>, 29–44 <b>സാമൂഹിക പരിചരണം</b>, 45–60 <b>സാർവത്രിക പരിചരണം</b> എന്നിവ സൂചിപ്പിക്കുന്നു.',
-    'প্রতিটি কোটিয়েন্ট 60-এর মধ্যে স্কোর করা হয় এবং 10-এর মধ্যে দেখানো হয়। 12–28 স্কোর <b>আত্ম-যত্ন</b>, 29–44 <b>সামাজিক যত্ন</b> এবং 45–60 <b>সার্বজনীন যত্ন</b> বোঝায়।'],
+  ['Each value shows its HuQ quotient out of 10 and the care level reflected in your answers.',
+    'Cada valor muestra su cociente HuQ sobre 10 y el nivel de cuidado que reflejan tus respuestas.',
+    'हर मूल्य आपका HuQ लब्धि 10 में से और आपके उत्तरों में दिखाई देने वाला देखभाल स्तर दिखाता है।',
+    'ప్రతి విలువ 10కి మీ HuQ కోటియంట్‌ను, మీ సమాధానాల్లో ప్రతిబింబించిన సంరక్షణ స్థాయిని చూపుతుంది.',
+    'ஒவ்வொரு விழுமியமும் 10-க்கு உங்கள் HuQ விகிதத்தையும், உங்கள் பதில்களில் வெளிப்படும் பராமரிப்பு நிலையையும் காட்டுகிறது.',
+    'ಪ್ರತಿ ಮೌಲ್ಯವು 10ರಲ್ಲಿ ನಿಮ್ಮ HuQ ಕೊಟಿಯಂಟ್ ಮತ್ತು ನಿಮ್ಮ ಉತ್ತರಗಳಲ್ಲಿ ಪ್ರತಿಬಿಂಬಿಸುವ ಕಾಳಜಿಯ ಮಟ್ಟವನ್ನು ತೋರಿಸುತ್ತದೆ.',
+    'ഓരോ മൂല്യവും 10-ൽ നിങ്ങളുടെ HuQ ക്വോഷ്യന്റും മറുപടികളിൽ പ്രതിഫലിക്കുന്ന പരിചരണ നിലയും കാണിക്കുന്നു.',
+    'প্রতিটি মূল্যবোধ ১০-এর মধ্যে আপনার HuQ কোটিয়েন্ট এবং উত্তরে প্রতিফলিত যত্নের স্তর দেখায়।'],
   ['At this care level:', 'En este nivel de cuidado:', 'इस देखभाल स्तर पर:', 'ఈ సంరక్షణ స్థాయిలో:', 'இந்தப் பராமரிப்பு நிலையில்:', 'ಈ ಕಾಳಜಿಯ ಮಟ್ಟದಲ್ಲಿ:', 'ഈ പരിചരണ നിലയിൽ:', 'এই যত্নের স্তরে:'],
   ['Your reflection areas are even:', 'Tus áreas de reflexión están equilibradas:', 'आपके आत्मचिंतन क्षेत्र बराबर हैं:', 'మీ ఆత్మపరిశీలన అంశాలు సమానంగా ఉన్నాయి:', 'உங்கள் சிந்தனைப் பகுதிகள் சமமாக உள்ளன:', 'ನಿಮ್ಮ ಆತ್ಮಾವಲೋಕನ ಕ್ಷೇತ್ರಗಳು ಸಮವಾಗಿವೆ:', 'നിങ്ങളുടെ ആത്മപരിശോധന മേഖലകൾ തുല്യമാണ്:', 'আপনার আত্মচিন্তার ক্ষেত্রগুলো সমান:'],
   ['This report describes your responses at the time you completed the HuQ assessment. It is intended for personal reflection and is not a clinical diagnosis or a fixed label.',
@@ -260,13 +260,8 @@ const rows = [
   ['Put everyone first.', 'Poner a todos primero.', 'सबको पहले रखें।', 'అందరినీ ముందుంచండి.', 'அனைவரையும் முன்னிறுத்துங்கள்.', 'ಎಲ್ಲರನ್ನೂ ಮೊದಲಿಗಿಡಿ.', 'എല്ലാവരെയും മുൻനിർത്തുക.', 'সবাইকে আগে রাখুন।'],
   ['My Profile and Action Plan', 'Mi perfil y plan de acción', 'मेरी प्रोफ़ाइल और कार्य योजना', 'నా ప్రొఫైల్, కార్యాచరణ ప్రణాళిక', 'என் சுயவிவரமும் செயல் திட்டமும்', 'ನನ್ನ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಕ್ರಿಯಾ ಯೋಜನೆ', 'എന്റെ പ്രൊഫൈലും പ്രവർത്തന പദ്ധതിയും', 'আমার প্রোফাইল ও কর্মপরিকল্পনা'],
   ['My HuQ score', 'Mi puntuación HuQ', 'मेरा HuQ स्कोर', 'నా HuQ స్కోరు', 'என் HuQ மதிப்பெண்', 'ನನ್ನ HuQ ಅಂಕ', 'എന്റെ HuQ സ്കോർ', 'আমার HuQ স্কোর'],
-  ['My total', 'Mi total', 'मेरा कुल योग', 'నా మొత్తం', 'என் மொத்தம்', 'ನನ್ನ ಒಟ್ಟು', 'എന്റെ ആകെ', 'আমার মোট'],
   ['My care level · tick one', 'Mi nivel de cuidado · marca uno', 'मेरा देखभाल स्तर · एक पर निशान लगाएँ', 'నా సంరక్షణ స్థాయి · ఒకటి టిక్ చేయండి', 'என் பராமரிப்பு நிலை · ஒன்றைக் குறியிடுங்கள்', 'ನನ್ನ ಆರೈಕೆಯ ಮಟ್ಟ · ಒಂದನ್ನು ಗುರುತಿಸಿ', 'എന്റെ പരിചരണ നില · ഒന്ന് ടിക്ക് ചെയ്യുക', 'আমার যত্নের স্তর · একটিতে টিক দিন'],
   ['Quick preview: each value scaled to 60.', 'Vista previa rápida: cada valor ajustado a una escala de 60.', 'त्वरित पूर्वावलोकन: हर मूल्य 60 के पैमाने पर।', 'త్వరిత ప్రివ్యూ: ప్రతి విలువ 60 స్థాయికి మార్చబడింది.', 'விரைவு முன்னோட்டம்: ஒவ்வொரு விழுமியமும் 60 அளவுக்கு மாற்றப்பட்டது.', 'ತ್ವರಿತ ಮುನ್ನೋಟ: ಪ್ರತಿ ಮೌಲ್ಯವನ್ನು 60ರ ಅಳತೆಗೆ ಹೊಂದಿಸಲಾಗಿದೆ.', 'ദ്രുത പ്രിവ്യൂ: ഓരോ മൂല്യവും 60 എന്ന സ്കെയിലിലേക്ക് മാറ്റിയിരിക്കുന്നു.', 'দ্রুত প্রিভিউ: প্রতিটি মূল্যবোধ 60-এর স্কেলে রূপান্তরিত।'],
-  ['Each value: 12 answers, scored 1 to 5.', 'Cada valor: 12 respuestas, puntuadas de 1 a 5.', 'हर मूल्य: 12 उत्तर, 1 से 5 तक अंक।', 'ప్రతి విలువ: 12 సమాధానాలు, 1 నుంచి 5 వరకు స్కోరు.', 'ஒவ்வொரு விழுமியமும்: 12 பதில்கள், 1 முதல் 5 வரை மதிப்பெண்.', 'ಪ್ರತಿ ಮೌಲ್ಯ: 12 ಉತ್ತರಗಳು, 1 ರಿಂದ 5ರವರೆಗೆ ಅಂಕ.', 'ഓരോ മൂല്യവും: 12 മറുപടികൾ, 1 മുതൽ 5 വരെ സ്കോർ.', 'প্রতিটি মূল্যবোধ: 12টি উত্তর, 1 থেকে 5 পর্যন্ত স্কোর।'],
-  ['out of 60', 'de 60', '60 में से', '60కి', '60-க்கு', '60ರಲ್ಲಿ', '60-ൽ', '60-এর মধ্যে'],
-  ['My HuQ total', 'Mi total HuQ', 'मेरा HuQ कुल योग', 'నా HuQ మొత్తం', 'என் HuQ மொத்தம்', 'ನನ್ನ HuQ ಒಟ್ಟು', 'എന്റെ HuQ ആകെ', 'আমার HuQ মোট'],
-  ['Total ÷ 48 = my score out of 10', 'Total ÷ 48 = mi puntuación sobre 10', 'कुल ÷ 48 = 10 में से मेरा स्कोर', 'మొత్తం ÷ 48 = 10కి నా స్కోరు', 'மொத்தம் ÷ 48 = 10-க்கு என் மதிப்பெண்', 'ಒಟ್ಟು ÷ 48 = 10ರಲ್ಲಿ ನನ್ನ ಅಂಕ', 'ആകെ ÷ 48 = 10-ൽ എന്റെ സ്കോർ', 'মোট ÷ 48 = 10-এর মধ্যে আমার স্কোর'],
   ['Grow my care', 'Hacer crecer mi cuidado', 'अपनी देखभाल बढ़ाएँ', 'నా సంరక్షణను పెంచుకోవడం', 'என் பராமரிப்பை வளர்த்தல்', 'ನನ್ನ ಆರೈಕೆಯನ್ನು ಬೆಳೆಸುವುದು', 'എന്റെ പരിചരണം വളർത്തുക', 'আমার যত্ন বাড়াই'],
   ['I am here', 'Estoy aquí', 'मैं यहाँ हूँ', 'నేను ఇక్కడ ఉన్నాను', 'நான் இங்கே இருக்கிறேன்', 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ', 'ഞാൻ ഇവിടെയാണ്', 'আমি এখানে আছি'],
   ['When I will do it', 'Cuándo lo haré', 'मैं इसे कब करूँगा/करूँगी', 'నేను దీన్ని ఎప్పుడు చేస్తాను', 'இதை எப்போது செய்வேன்', 'ನಾನು ಇದನ್ನು ಯಾವಾಗ ಮಾಡುತ್ತೇನೆ', 'ഇത് എപ്പോൾ ചെയ്യും', 'কখন করব'],
@@ -325,56 +320,23 @@ const templateRows = [
     '{value} മുതൽ ഏഴ് ചുവടുകൾ',
     '{value} থেকে সাতটি ধাপ'
   ]],
-  ['Across {count} {value} statements, your average response was {average} out of 5, {response}. HuQ describes this score band as {level}; this is a summary of your answers, not a comparison with other people.', [
-    'En {count} afirmaciones sobre {value}, tu respuesta promedio fue {average} de 5, {response}. HuQ describe este rango como {level}; resume tus respuestas, no te compara con otras personas.',
-    '{count} {value} कथनों में आपका औसत उत्तर 5 में से {average} था ({response})। HuQ इस स्कोर सीमा को {level} कहता है; यह आपके उत्तरों का सार है, दूसरों से तुलना नहीं।',
-    '{count} {value} వాక్యాలకు మీ సగటు సమాధానం 5లో {average} ({response}). ఈ స్కోరు పరిధిని HuQ {level}గా వివరిస్తుంది; ఇది మీ సమాధానాల సారాంశమే, ఇతరులతో పోలిక కాదు.',
-    '{count} {value} கூற்றுகளுக்கான உங்கள் சராசரி பதில் 5-க்கு {average} ({response}). இந்த மதிப்பெண் வரம்பை HuQ {level} எனக் குறிப்பிடுகிறது; இது உங்கள் பதில்களின் சுருக்கம், மற்றவர்களுடன் ஒப்பீடு அல்ல.',
-    '{count} {value} ಹೇಳಿಕೆಗಳಿಗೆ ನಿಮ್ಮ ಸರಾಸರಿ ಉತ್ತರ 5ರಲ್ಲಿ {average} ({response}). ಈ ಅಂಕದ ವ್ಯಾಪ್ತಿಯನ್ನು HuQ {level} ಎಂದು ವಿವರಿಸುತ್ತದೆ; ಇದು ನಿಮ್ಮ ಉತ್ತರಗಳ ಸಾರಾಂಶವೇ ಹೊರತು ಇತರರೊಂದಿಗೆ ಹೋಲಿಕೆಯಲ್ಲ.',
-    '{count} {value} പ്രസ്താവനകളിൽ നിങ്ങളുടെ ശരാശരി മറുപടി 5-ൽ {average} ({response}) ആയിരുന്നു. ഈ സ്കോർ പരിധിയെ HuQ {level} എന്ന് വിശേഷിപ്പിക്കുന്നു; ഇത് നിങ്ങളുടെ മറുപടികളുടെ സംഗ്രഹമാണ്, മറ്റുള്ളവരുമായി താരതമ്യമല്ല.',
-    '{count}টি {value} বক্তব্যে আপনার গড় উত্তর ছিল 5-এর মধ্যে {average} ({response})। এই স্কোর-স্তরকে HuQ {level} বলে; এটি আপনার উত্তরের সারাংশ, অন্যদের সঙ্গে তুলনা নয়।'
-  ]],
-  ['closest to “{response}”', [
-    'más cerca de «{response}»', '«{response}» के सबसे करीब', '“{response}”కు దగ్గరగా', '“{response}”-க்கு மிக அருகில்', '“{response}”ಗೆ ಹತ್ತಿರ', '“{response}”-നോട് അടുത്ത്', '“{response}”-এর কাছাকাছি'
-  ]],
-  ['between “{lower}” and “{upper}”', [
-    'entre «{lower}» y «{upper}»', '“{lower}” और “{upper}” के बीच', '“{lower}”, “{upper}” మధ్య', '“{lower}”, “{upper}” இடையில்', '“{lower}” ಮತ್ತು “{upper}” ನಡುವೆ', '“{lower}”-നും “{upper}”-നും ഇടയിൽ', '“{lower}” ও “{upper}”-এর মধ্যে'
-  ]],
   ['{name}’s HuQ', [
     'HuQ de {name}', 'HuQ: {name}', '{name} గారి HuQ', '{name}-இன் HuQ', '{name} ಅವರ HuQ', '{name}-ന്റെ HuQ', '{name}-এর HuQ'
   ]],
   ['{level} is your priority', [
     '{level} es tu prioridad', '{level} आपकी प्राथमिकता है', '{level} మీ ప్రాధాన్యత', '{level} உங்கள் முன்னுரிமை', '{level} ನಿಮ್ಮ ಆದ್ಯತೆ', '{level} ആണ് നിങ്ങളുടെ മുൻഗണന', '{level} আপনার অগ্রাধিকার'
   ]],
-  ['Across the eight values, your scores range from {low} to {high} out of 60.', [
-    'Entre los ocho valores, tus puntuaciones van de {low} a {high} sobre 60.',
-    'आठों मूल्यों में आपके स्कोर 60 में से {low} से {high} तक हैं।',
-    'ఎనిమిది విలువల్లో మీ స్కోర్లు 60కి {low} నుంచి {high} వరకు ఉన్నాయి.',
-    'எட்டு விழுமியங்களிலும் உங்கள் மதிப்பெண்கள் 60-க்கு {low} முதல் {high} வரை உள்ளன.',
-    'ಎಂಟು ಮೌಲ್ಯಗಳಲ್ಲೂ ನಿಮ್ಮ ಅಂಕಗಳು 60ರಲ್ಲಿ {low} ರಿಂದ {high} ರವರೆಗೆ ಇವೆ.',
-    'എട്ട് മൂല്യങ്ങളിലായി നിങ്ങളുടെ സ്കോറുകൾ 60-ൽ {low} മുതൽ {high} വരെയാണ്.',
-    'আটটি মূল্যবোধে আপনার স্কোর 60-এর মধ্যে {low} থেকে {high} পর্যন্ত।'
-  ]],
-  ['Your HuQ is {huq}/10 ({total}/480). {count} of your eight value scores are in this care band.', [
-    'Tu HuQ es {huq}/10 ({total}/480). De tus ocho valores, {count} están en este nivel de cuidado.',
-    'आपका HuQ {huq}/10 ({total}/480) है। आपके आठ मूल्यों में से {count} इस देखभाल स्तर पर हैं।',
-    'మీ HuQ {huq}/10 ({total}/480). మీ ఎనిమిది విలువల్లో {count} ఈ సంరక్షణ స్థాయిలో ఉన్నాయి.',
-    'உங்கள் HuQ {huq}/10 ({total}/480). உங்கள் எட்டு விழுமியங்களில் {count} இந்தப் பராமரிப்பு நிலையில் உள்ளன.',
-    'ನಿಮ್ಮ HuQ {huq}/10 ({total}/480). ನಿಮ್ಮ ಎಂಟು ಮೌಲ್ಯಗಳಲ್ಲಿ {count} ಈ ಆರೈಕೆಯ ಮಟ್ಟದಲ್ಲಿವೆ.',
-    'നിങ്ങളുടെ HuQ {huq}/10 ({total}/480). എട്ട് മൂല്യങ്ങളിൽ {count} ഈ പരിചരണ നിലയിലാണ്.',
-    'আপনার HuQ {huq}/10 ({total}/480)। আটটি মূল্যবোধের মধ্যে {count}টি এই যত্নের স্তরে আছে।'
+  ['Your HuQ is {huq}/10. {count} of your eight values are in this care band.', [
+    'Tu HuQ es {huq}/10. De tus ocho valores, {count} están en este nivel de cuidado.',
+    'आपका HuQ {huq}/10 है। आपके आठ मूल्यों में से {count} इस देखभाल स्तर पर हैं।',
+    'మీ HuQ {huq}/10. మీ ఎనిమిది విలువల్లో {count} ఈ సంరక్షణ స్థాయిలో ఉన్నాయి.',
+    'உங்கள் HuQ {huq}/10. உங்கள் எட்டு விழுமியங்களில் {count} இந்தப் பராமரிப்பு நிலையில் உள்ளன.',
+    'ನಿಮ್ಮ HuQ {huq}/10. ನಿಮ್ಮ ಎಂಟು ಮೌಲ್ಯಗಳಲ್ಲಿ {count} ಈ ಆರೈಕೆಯ ಮಟ್ಟದಲ್ಲಿವೆ.',
+    'നിങ്ങളുടെ HuQ {huq}/10. എട്ട് മൂല്യങ്ങളിൽ {count} ഈ പരിചരണ നിലയിലാണ്.',
+    'আপনার HuQ {huq}/10। আটটি মূল্যবোধের মধ্যে {count}টি এই যত্নের স্তরে আছে।'
   ]],
   ['Across your eight quotients: {levels}.', [
     'En tus ocho cocientes: {levels}.', 'आपके आठों कोटिएंट का स्तर: {levels}।', 'మీ ఎనిమిది కోటియంట్లలో: {levels}.', 'உங்கள் எட்டு விகிதங்களில்: {levels}.', 'ನಿಮ್ಮ ಎಂಟು ಕೊಟಿಯಂಟ್‌ಗಳಲ್ಲಿ: {levels}.', 'നിങ്ങളുടെ എട്ട് ക്വോഷ്യന്റുകളിൽ: {levels}.', 'আপনার আটটি কোটিয়েন্টে: {levels}।'
-  ]],
-  ['Your reflection areas are even: all {count} areas are rated {score}/{max} in this value.', [
-    'Tus áreas de reflexión están equilibradas: las {count} tienen una puntuación de {score}/{max} en este valor.',
-    'आपके सभी {count} आत्मचिंतन क्षेत्रों का स्कोर इस मूल्य में {score}/{max} है।',
-    'ఈ విలువలో మీ {count} ఆత్మపరిశీలన అంశాలన్నింటికీ {score}/{max} స్కోరు వచ్చింది.',
-    'இந்த விழுமியத்தில் உங்கள் {count} சிந்தனைப் பகுதிகளும் {score}/{max} மதிப்பெண் பெற்றுள்ளன.',
-    'ಈ ಮೌಲ್ಯದಲ್ಲಿ ನಿಮ್ಮ ಎಲ್ಲಾ {count} ಆತ್ಮಾವಲೋಕನ ಕ್ಷೇತ್ರಗಳು {score}/{max} ಅಂಕ ಪಡೆದಿವೆ.',
-    'ഈ മൂല്യത്തിലെ {count} ആത്മപരിശോധന മേഖലകൾക്കും {score}/{max} സ്കോറാണ്.',
-    'এই মূল্যবোধে আপনার {count}টি আত্মচিন্তার ক্ষেত্রের প্রতিটিতে {score}/{max} স্কোর হয়েছে।'
   ]],
   ['This is a useful place to begin exploring small, practical changes. A lower score is not a flaw; it points to an area your answers rated differently in this snapshot.', [
     'Este es un buen punto para explorar cambios pequeños y prácticos. Una puntuación menor no es un defecto; señala un área que tus respuestas valoraron de otra manera en esta evaluación.',
@@ -385,23 +347,18 @@ const templateRows = [
     'ചെറിയ പ്രായോഗിക മാറ്റങ്ങൾ പരിശോധിക്കാൻ തുടങ്ങാൻ ഇത് നല്ല ഇടമാണ്. കുറഞ്ഞ സ്കോർ ഒരു കുറവല്ല; ഈ വിലയിരുത്തലിൽ നിങ്ങളുടെ മറുപടികൾ വ്യത്യസ്തമായി കാണിച്ച മേഖലയെ സൂചിപ്പിക്കുന്നു.',
     'ছোট, বাস্তবসম্মত পরিবর্তন নিয়ে ভাবতে এটি ভালো শুরু। কম স্কোর কোনো ত্রুটি নয়; এই মূল্যায়নে আপনার উত্তর যে ক্ষেত্রটিকে আলাদাভাবে দেখিয়েছে, সেটিই বোঝায়।'
   ]],
-  ['{band} Across {count} {value} statements, your average response was {average} out of 5, {response}. HuQ describes this score band as {level}; this is a summary of your answers, not a comparison with other people.', [
-    '{band} En {count} afirmaciones sobre {value}, tu respuesta promedio fue {average} de 5, {response}. HuQ describe este rango como {level}; resume tus respuestas, no te compara con otras personas.',
-    '{band} {count} {value} कथनों में आपका औसत उत्तर 5 में से {average} था ({response})। HuQ इस स्कोर सीमा को {level} कहता है; यह आपके उत्तरों का सार है, दूसरों से तुलना नहीं।',
-    '{band} {count} {value} వాక్యాలకు మీ సగటు సమాధానం 5లో {average} ({response}). ఈ స్కోరు పరిధిని HuQ {level}గా వివరిస్తుంది; ఇది మీ సమాధానాల సారాంశమే, ఇతరులతో పోలిక కాదు.',
-    '{band} {count} {value} கூற்றுகளுக்கான உங்கள் சராசரி பதில் 5-க்கு {average} ({response}). இந்த மதிப்பெண் வரம்பை HuQ {level} எனக் குறிப்பிடுகிறது; இது உங்கள் பதில்களின் சுருக்கம், மற்றவர்களுடன் ஒப்பீடு அல்ல.',
-    '{band} {count} {value} ಹೇಳಿಕೆಗಳಿಗೆ ನಿಮ್ಮ ಸರಾಸರಿ ಉತ್ತರ 5ರಲ್ಲಿ {average} ({response}). ಈ ಅಂಕದ ವ್ಯಾಪ್ತಿಯನ್ನು HuQ {level} ಎಂದು ವಿವರಿಸುತ್ತದೆ; ಇದು ನಿಮ್ಮ ಉತ್ತರಗಳ ಸಾರಾಂಶವೇ ಹೊರತು ಇತರರೊಂದಿಗೆ ಹೋಲಿಕೆಯಲ್ಲ.',
-    '{band} {count} {value} പ്രസ്താവനകളിൽ നിങ്ങളുടെ ശരാശരി മറുപടി 5-ൽ {average} ({response}) ആയിരുന്നു. ഈ സ്കോർ പരിധിയെ HuQ {level} എന്ന് വിശേഷിപ്പിക്കുന്നു; ഇത് നിങ്ങളുടെ മറുപടികളുടെ സംഗ്രഹമാണ്, മറ്റുള്ളവരുമായി താരതമ്യമല്ല.',
-    '{band} {count}টি {value} বক্তব্যে আপনার গড় উত্তর ছিল 5-এর মধ্যে {average} ({response})। এই স্কোর-স্তরকে HuQ {level} বলে; এটি আপনার উত্তরের সারাংশ, অন্যদের সঙ্গে তুলনা নয়।'
+  ['HuQ describes this score band as {level}; this is a summary of your answers, not a comparison with other people.', [
+    'HuQ describe este nivel como {level}; es un resumen de tus respuestas, no una comparación con otras personas.',
+    'HuQ इस स्तर को {level} कहता है; यह आपके उत्तरों का सार है, दूसरों से तुलना नहीं।',
+    'HuQ ఈ స్థాయిని {level}గా వివరిస్తుంది; ఇది మీ సమాధానాల సారాంశమే, ఇతరులతో పోలిక కాదు.',
+    'HuQ இந்த நிலையைக் {level} எனக் குறிப்பிடுகிறது; இது உங்கள் பதில்களின் சுருக்கம், மற்றவர்களுடன் ஒப்பீடு அல்ல.',
+    'HuQ ಈ ಮಟ್ಟವನ್ನು {level} ಎಂದು ವಿವರಿಸುತ್ತದೆ; ಇದು ನಿಮ್ಮ ಉತ್ತರಗಳ ಸಾರಾಂಶವೇ ಹೊರತು ಇತರರೊಂದಿಗೆ ಹೋಲಿಕೆಯಲ್ಲ.',
+    'HuQ ഈ നിലയെ {level} എന്ന് വിശേഷിപ്പിക്കുന്നു; ഇത് നിങ്ങളുടെ മറുപടികളുടെ സംഗ്രഹമാണ്, മറ്റുള്ളവരുമായി താരതമ്യമല്ല.',
+    'HuQ এই স্তরকে {level} বলে; এটি আপনার উত্তরের সারাংশ, অন্যদের সঙ্গে তুলনা নয়।'
   ]],
-  ['{aspect}: {score}/{max} across {count} statements; average response {average} out of 5, {response}. {band}.', [
-    '{aspect}: {score}/{max} en {count} afirmaciones; respuesta promedio de {average} sobre 5, {response}. {band}.',
-    '{aspect}: {count} कथनों में {score}/{max}; औसत उत्तर 5 में से {average} ({response})। {band}.',
-    '{aspect}: {count} వాక్యాలకు {score}/{max}; సగటు సమాధానం 5లో {average} ({response}). {band}.',
-    '{aspect}: {count} கூற்றுகளில் {score}/{max}; சராசரி பதில் 5-க்கு {average} ({response}). {band}.',
-    '{aspect}: {count} ಹೇಳಿಕೆಗಳಲ್ಲಿ {score}/{max}; ಸರಾಸರಿ ಉತ್ತರ 5ರಲ್ಲಿ {average} ({response}). {band}.',
-    '{aspect}: {count} പ്രസ്താവനകളിൽ {score}/{max}; ശരാശരി മറുപടി 5-ൽ {average} ({response}). {band}.',
-    '{aspect}: {count}টি বক্তব্যে {score}/{max}; গড় উত্তর 5-এর মধ্যে {average} ({response})। {band}.'
+  ['{aspect}: {band}.', [
+    '{aspect}: {band}.', '{aspect}: {band}.', '{aspect}: {band}.', '{aspect}: {band}.',
+    '{aspect}: {band}.', '{aspect}: {band}.', '{aspect}: {band}.'
   ]],
   ['{name} HuQ Profile', [
     'Perfil HuQ de {name}', '{name} की HuQ प्रोफ़ाइल', '{name} HuQ ప్రొఫైల్', '{name} HuQ சுயவிவரம்', '{name} ಅವರ HuQ ಪ್ರೊಫೈಲ್', '{name}-ന്റെ HuQ പ്രൊഫൈൽ', '{name}-এর HuQ প্রোফাইল'
@@ -415,29 +372,8 @@ const templateRows = [
   ['{n} points between highest and lowest', [
     '{n} puntos entre la más alta y la más baja', 'सबसे ऊँचे और सबसे कम के बीच {n} अंक', 'అత్యధిక, అత్యల్ప స్కోర్ల మధ్య {n} పాయింట్లు', 'அதிகபட்சத்துக்கும் குறைந்தபட்சத்துக்கும் இடையே {n} புள்ளிகள்', 'ಅತ್ಯಧಿಕ ಮತ್ತು ಅತ್ಯಂತ ಕಡಿಮೆ ನಡುವೆ {n} ಅಂಕಗಳು', 'ഏറ്റവും ഉയർന്നതും കുറഞ്ഞതും തമ്മിൽ {n} പോയിന്റ്', 'সর্বোচ্চ ও সর্বনিম্নের মধ্যে {n} পয়েন্ট'
   ]],
-  ['Overall HuQ score <b>{total}</b> out of 480. The marker indicates where your care currently rests on the Evolution of Care.', [
-    'Puntuación HuQ total: <b>{total}</b> de 480. El marcador indica en qué punto de la Evolución del Cuidado se encuentra hoy tu cuidado.',
-    'कुल HuQ स्कोर 480 में से <b>{total}</b>। संकेतक दिखाता है कि देखभाल के विकास-क्रम में आपकी देखभाल अभी कहाँ है।',
-    'మొత్తం HuQ స్కోరు 480కి <b>{total}</b>. సంరక్షణ పరిణామంలో మీ సంరక్షణ ప్రస్తుతం ఎక్కడ ఉందో గుర్తు చూపుతుంది.',
-    'மொத்த HuQ மதிப்பெண் 480-க்கு <b>{total}</b>. பராமரிப்பின் பரிணாமத்தில் உங்கள் அக்கறை தற்போது எங்கே உள்ளது என்பதைக் குறி காட்டுகிறது.',
-    'ಒಟ್ಟು HuQ ಅಂಕ 480ರಲ್ಲಿ <b>{total}</b>. ಕಾಳಜಿಯ ವಿಕಾಸದಲ್ಲಿ ನಿಮ್ಮ ಕಾಳಜಿ ಈಗ ಎಲ್ಲಿದೆ ಎಂಬುದನ್ನು ಗುರುತು ತೋರಿಸುತ್ತದೆ.',
-    'മൊത്തം HuQ സ്കോർ 480-ൽ <b>{total}</b>. പരിചരണത്തിന്റെ പരിണാമത്തിൽ നിങ്ങളുടെ പരിചരണം ഇപ്പോൾ എവിടെയാണെന്ന് അടയാളം കാണിക്കുന്നു.',
-    'সামগ্রিক HuQ স্কোর 480-এর মধ্যে <b>{total}</b>। যত্নের বিবর্তনে আপনার যত্ন এখন কোথায় আছে, চিহ্নটি তা দেখায়।'
-  ]],
   ['{value} through {facet}:', [
     '{value} a través de {facet}:', '{facet} के माध्यम से {value}:', '{facet} ద్వారా {value}:', '{facet} வழியாக {value}:', '{facet} ಮೂಲಕ {value}:', '{facet} വഴി {value}:', '{facet}-এর মাধ্যমে {value}:'
-  ]],
-  ['all {count} areas are rated {score}/{max} in this value.', [
-    'las {count} áreas tienen {score}/{max} en este valor.', 'सभी {count} क्षेत्रों का स्कोर इस मूल्य में {score}/{max} है।', 'ఈ విలువలో {count} అంశాలన్నింటికీ {score}/{max}.', 'இந்த விழுமியத்தில் {count} பகுதிகளும் {score}/{max} பெற்றுள்ளன.', 'ಈ ಮೌಲ್ಯದಲ್ಲಿ ಎಲ್ಲಾ {count} ಕ್ಷೇತ್ರಗಳಿಗೆ {score}/{max}.', 'ഈ മൂല്യത്തിൽ {count} മേഖലകൾക്കും {score}/{max}.', 'এই মূল্যবোধে {count}টি ক্ষেত্রের প্রতিটিতে {score}/{max}।'
-  ]],
-  ['{score}/{max} across {count} statements; average response {average}. {band}.', [
-    '{score}/{max} en {count} afirmaciones; respuesta promedio: {average}. {band}.',
-    '{count} कथनों में {score}/{max}; औसत उत्तर {average}। {band}।',
-    '{count} వాక్యాల్లో {score}/{max}; సగటు సమాధానం {average}. {band}.',
-    '{count} கூற்றுகளில் {score}/{max}; சராசரி பதில் {average}. {band}.',
-    '{count} ಹೇಳಿಕೆಗಳಲ್ಲಿ {score}/{max}; ಸರಾಸರಿ ಉತ್ತರ {average}. {band}.',
-    '{count} പ്രസ്താവനകളിൽ {score}/{max}; ശരാശരി മറുപടി {average}. {band}.',
-    '{count}টি বক্তব্যে {score}/{max}; গড় উত্তর {average}। {band}।'
   ]],
   ['Welcome back, <b>{name}</b>. Track how your care and quotients have evolved over time.', [
     'Te damos la bienvenida de nuevo, <b>{name}</b>. Observa cómo han evolucionado tu cuidado y tus cocientes con el tiempo.',
@@ -456,6 +392,15 @@ const templateRows = [
   ]],
   ['Back to {value}', [
     'Volver a {value}', '{value} पर वापस जाएँ', '{value}కు తిరిగి వెళ్లండి', '{value}-க்குத் திரும்பு', '{value}ಕ್ಕೆ ಹಿಂತಿರುಗಿ', '{value}-ലേക്ക് മടങ്ങുക', '{value}-এ ফিরে যান'
+  ]],
+  ['How to read this flower. Like the HuQ logo, it has one petal for each value, all the same size. The colour of the inner petal shows that value\'s care level. The centre shows my overall HuQ out of 10.', [
+    'Cómo leer esta flor. Como el logotipo de HuQ, tiene un pétalo del mismo tamaño para cada valor. El color del pétalo interior muestra el nivel de cuidado de ese valor. El centro muestra mi HuQ global sobre 10.',
+    'इस फूल को कैसे पढ़ें। HuQ लोगो की तरह, इसमें हर मूल्य के लिए समान आकार की एक पंखुड़ी है। भीतरी पंखुड़ी का रंग उस मूल्य का देखभाल स्तर दिखाता है। केंद्र मेरा कुल HuQ 10 में से दिखाता है।',
+    'ఈ పుష్పాన్ని ఎలా చదవాలి. HuQ లోగో మాదిరిగా, ప్రతి విలువకు ఒకే పరిమాణంలో ఒక రేకు ఉంటుంది. లోపలి రేకు రంగు ఆ విలువలోని సంరక్షణ స్థాయిని చూపుతుంది. మధ్యలో నా మొత్తం HuQ 10లో చూపబడుతుంది.',
+    'இந்த மலரை எப்படிப் படிப்பது. HuQ சின்னத்தைப் போல, ஒவ்வொரு விழுமியத்திற்கும் ஒரே அளவிலான இதழ் உள்ளது. உட்புற இதழின் நிறம் அந்த விழுமியத்தின் அக்கறை நிலையைக் காட்டுகிறது. மையம் எனது மொத்த HuQ-ஐ 10-க்கு காட்டுகிறது.',
+    'ಈ ಹೂವನ್ನು ಹೇಗೆ ಓದುವುದು. HuQ ಲೋಗೋದಂತೆ, ಪ್ರತಿಯೊಂದು ಮೌಲ್ಯಕ್ಕೂ ಒಂದೇ ಗಾತ್ರದ ದಳವಿದೆ. ಒಳಗಿನ ದಳದ ಬಣ್ಣ ಆ ಮೌಲ್ಯದ ಕಾಳಜಿಯ ಮಟ್ಟವನ್ನು ತೋರಿಸುತ್ತದೆ. ಮಧ್ಯಭಾಗವು ನನ್ನ ಒಟ್ಟು HuQ ಅನ್ನು 10ರಲ್ಲಿ ತೋರಿಸುತ್ತದೆ.',
+    'ഈ പുഷ്പം എങ്ങനെ വായിക്കാം. HuQ ലോഗോയിലെ പോലെ, ഓരോ മൂല്യത്തിനും ഒരേ വലുപ്പത്തിലുള്ള ഒരു ഇതളുണ്ട്. അകത്തെ ഇതളിന്റെ നിറം ആ മൂല്യത്തിലെ പരിചരണ നില കാണിക്കുന്നു. മധ്യഭാഗം എന്റെ മൊത്തം HuQ 10-ൽ കാണിക്കുന്നു.',
+    'এই ফুলটি কীভাবে পড়বেন। HuQ লোগোর মতো, প্রতিটি মূল্যবোধের জন্য সমান আকারের একটি পাপড়ি রয়েছে। ভেতরের পাপড়ির রং সেই মূল্যবোধের যত্নের স্তর দেখায়। কেন্দ্রটি ১০-এর মধ্যে আমার সামগ্রিক HuQ দেখায়।'
   ]],
   ['Your HuQ flower: one petal for each of the eight values, all the same size. The colour of the inner petal shows your level for that value. Your overall HuQ is {huq} out of 10.', [
     'Tu flor HuQ: un pétalo para cada uno de los ocho valores, todos del mismo tamaño. El color del pétalo interior muestra tu nivel para ese valor. Tu HuQ global es {huq} de 10.',

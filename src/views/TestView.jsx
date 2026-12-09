@@ -452,19 +452,8 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange, siteSettings
               </div>
             )}
 
-            <div className="privacy">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A8450F" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-              </svg>
-              <div>
-                <b>Confidentiality & Privacy.</b> Your responses are stored confidentially for self-evaluation and academic research on the Humane Quotient.
-              </div>
-            </div>
-            <div className="note" style={{ marginBottom: '18px' }}>
-              <p style={{ marginTop: 0 }}>{siteSettings?.privacyNoticeText || 'The current privacy notice is loading.'}</p>
-              <small>Notice version: {siteSettings?.privacyNoticeVersion || '—'} (provisional; university legal and IT review is still required)</small>
-              <small> This notice is currently in English. Please ask the study team for an approved translation if needed.</small>
+            <div className="privacy-notice-copy" id="privacy-notice-copy">
+              <p>{siteSettings?.privacyNoticeText || 'The current privacy notice is loading.'}</p>
             </div>
 
             <form onSubmit={handleStartQuestions}>
@@ -663,7 +652,7 @@ export function TestView({ onFinishTest, onGoProfile, onStepChange, siteSettings
                     setPrivacyAccepted(event.target.checked);
                     setFormErr('');
                   }}
-                  aria-describedby="privacy-consent-copy"
+                  aria-describedby="privacy-notice-copy privacy-consent-copy"
                 />
                 <span id="privacy-consent-copy">I have read and agree to the privacy notice above.</span>
               </label>
