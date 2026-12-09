@@ -743,7 +743,8 @@ html.reveal-ready [data-reveal]:not(.is-visible){opacity:0;transform:translateY(
 
 .personal-report{margin-bottom:44px;padding:clamp(20px,4vw,36px);border:1px solid var(--sand);border-radius:var(--radius-card);background:var(--glass-light-bg);box-shadow:var(--shadow-card)}
 .personal-report h2{margin:4px 0 8px}
-.personal-report-intro{max-width:72ch;margin:0 0 22px;color:var(--text-soft)}
+.personal-report > .eyebrow,.personal-report > h2{text-align:center}
+.personal-report-intro{max-width:72ch;margin:0 auto 22px;color:var(--text-soft);text-align:center}
 .report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .report-card{padding:20px;border:1px solid var(--sand);border-radius:14px;background:rgba(255,255,255,.55)}
 .report-label{display:block;margin-bottom:6px;color:var(--bronze);font-size:.76rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
@@ -996,7 +997,7 @@ body,.nav nav a,.btn,.field input,.field select,.field textarea,.nav-language-bt
 .fl-key li span{display:flex;flex-direction:column;min-width:0}
 .fl-key li b{color:var(--maroon);font-weight:600;font-size:.95em}
 .fl-key li small{color:var(--bronze);font-size:.82em}
-.fl-key .sw{flex:none;width:16px;min-width:16px;height:16px;padding:0;box-sizing:border-box;border-radius:50%;display:grid;place-items:center}
+.fl-key .sw{flex:none;width:28px;min-width:28px;height:28px;padding:0;box-sizing:border-box;border-radius:50%;display:grid;place-items:center}
 .fl-key .ky{flex:none;width:28px;height:28px}
 svg.bloom text.fl-nm,svg.rp-bloom text.fl-nm{text-transform:uppercase}
 html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter-spacing:0}
@@ -1342,7 +1343,7 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
 .profile-report-page .profile-results-card.locked .fl-flower{transform:translateY(calc(-1 * clamp(36px,6vh,72px)))}
 .profile-report-page.profile-locked .fl-card.locked .fl-flower{width:min(100%,clamp(380px,68vh,620px))}
 .profile-report-page:not(.profile-locked) .fl-flower{width:min(100%,clamp(440px,72vh,720px))}
-.profile-metrics-heading{margin:clamp(22px,3vw,32px) 0 0;font-size:1.15rem}
+.profile-metrics-heading{margin:clamp(22px,3vw,32px) 0 0;font-size:clamp(1.4rem,1.65vw,1.75rem)}
 .profile-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:18px}
 .profile-metric{display:flex;min-width:0;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .profile-metric-gauge{position:relative;width:clamp(84px,9vw,116px);aspect-ratio:1}
@@ -1478,7 +1479,7 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
 .hero .facts div{gap:clamp(6px,.65vw,10px);padding-inline:clamp(8px,1vw,14px)}
 .hero .facts b{font-size:clamp(1.45rem,1.65vw,1.8rem)}
 .owof{padding:clamp(28px,4vw,56px) 0}
-.owof .eyebrow{font-size:clamp(1.25rem,2vw,1.75rem)}
+.owof .eyebrow{font-size:clamp(1rem,1.3vw,1.25rem)}
 .owof .serif{font-size:clamp(1.05rem,3.8vw,3.75rem);line-height:1.05;max-width:none;margin:0 auto;white-space:nowrap}
 .action-plan-page .plan-hero .huq-eyebrow--pill{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:clamp(1rem,1.6vw,1.35rem)}
 .action-plan-page .plan-hero h1{font-size:clamp(2.6rem,6vw,4.5rem)}
