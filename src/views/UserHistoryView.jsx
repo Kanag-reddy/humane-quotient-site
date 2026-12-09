@@ -4,7 +4,7 @@ import { useTest } from '../context/TestContext';
 import { levels } from '../data/huqData';
 
 export function UserHistoryView({ onSelectSubmission, onRetake }) {
-  const { user, token } = useAuth();
+  const { user, token, openAuthModal } = useAuth();
   const { loadSavedResult } = useTest();
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,7 +13,12 @@ export function UserHistoryView({ onSelectSubmission, onRetake }) {
 
   useEffect(() => {
     async function fetchHistory() {
-      if (!token) return;
+      if (!token) {
+        setHistory([]);
+        setError('');
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       setError('');
       try {
@@ -55,13 +60,25 @@ export function UserHistoryView({ onSelectSubmission, onRetake }) {
           <span className="eyebrow">Personal Dashboard</span>
           <h1>Your Humane Quotient Journey</h1>
           <p className="lead" style={{ margin: 0 }}>
-            Welcome back, <b>{user?.name}</b>. Track how your care and quotients have evolved over time.
+            {user
+              ? <>Welcome back, <b>{user.name}</b>. Track how your care and quotients have evolved over time.</>
+              : 'View and track how your care and quotients have evolved over time.'}
           </p>
         </div>
 
-        {error && <div className="modal-err" style={{ marginBottom: '24px' }}>{error}</div>}
+        {token && error && <div className="modal-err" role="alert" style={{ marginBottom: '24px' }}>{error}</div>}
 
-        {loading ? (
+        {!token ? (
+          <div className="big-card" style={{ textAlign: 'center', padding: '48px 24px' }}>
+            <h2>Sign in to view your history</h2>
+            <p style={{ maxWidth: '48ch', margin: '12px auto 24px' }}>
+              Your saved assessments and profiles are available when you sign in.
+            </p>
+            <button className="btn primary" onClick={() => openAuthModal('login')}>
+              Sign In
+            </button>
+          </div>
+        ) : loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
             <p>Loading your test history…</p>
           </div>
