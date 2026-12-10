@@ -111,6 +111,10 @@ function AppContent() {
   }, [currentRoute, displayRoute]);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [displayRoute]);
+
+  useEffect(() => {
     if (transitionState !== 'enter') return undefined;
     const timer = setTimeout(() => setTransitionState('idle'), 220);
     return () => clearTimeout(timer);
