@@ -1296,6 +1296,22 @@ html:not([lang="en"]):not([lang="es"]) svg text.fl-nm{text-transform:none;letter
   .hero-art img,.test-mode-picker button{transition:none}
 }
 
+@media (min-width:1024px) and (max-height:650px){
+  .hero{height:auto;min-height:calc(100svh - var(--nav-total));padding:12px 0}
+  .hero .wrap{gap:clamp(18px,3vw,40px)}
+  .hero .eyebrow.pill-eb{margin-bottom:8px;font-size:.68rem}
+  .hero h1{font-size:clamp(2.75rem,4.8vw,3.8rem);line-height:.86;margin-bottom:.12em}
+  .hero h1 small{margin-bottom:.5em;font-size:clamp(.78rem,1vw,.92rem)}
+  .hero p.lead{margin:8px 0 10px;font-size:clamp(.9rem,1.15vw,1rem);line-height:1.4}
+  .home-test-options{margin:0 0 8px}
+  .test-mode-picker button{min-height:50px;padding:6px 10px}
+  .hero .actions{gap:8px}
+  .hero .actions .btn{min-height:44px;padding:8px 14px}
+  .hero .facts{margin-top:10px;padding-top:8px;font-size:.72rem}
+  .hero .facts b{font-size:.95rem}
+  .hero-art img{width:min(100%,58svh);max-width:100%}
+}
+
 .profile-report-page:not(.profile-locked) .pull{max-width:1800px}
 .profile-report-page .profile-results-wrap{margin-bottom:clamp(32px,5vw,56px)}
 .profile-report-page .fl-card{
